@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TF-004 Studio • Terraform Associate (004) Exam Prep</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            spotifyDark: '#121212',
+            spotifyEmerald: '#1DB954',
+            spotifyBright: '#1ED760',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-obsidian: #09090B;
+      --glass-surface: rgba(24, 24, 27, 0.65);
+      --glass-elevated: rgba(32, 32, 36, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --emerald-core: #1DB954;
+      --emerald-glow: #1ED760;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 14% 8%, rgba(29, 185, 84, 0.13) 0%, transparent 38%),
+        radial-gradient(circle at 86% 14%, rgba(30, 215, 96, 0.08) 0%, transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(29, 185, 84, 0.07) 0%, transparent 45%);
+      background-attachment: fixed;
+      color: #F4F4F5;
+      overflow-x: hidden;
+    }
+
+    /* Apple Glassmorphism Primitives */
+    .glass-panel {
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 18px 40px -15px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .glass-elevated {
+      background: var(--glass-elevated);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .emerald-glow-btn {
+      background: linear-gradient(135deg, #1ED760 0%, #1DB954 100%);
+      color: #05160B;
+      box-shadow: 0 8px 24px -6px rgba(29, 185, 84, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .emerald-glow-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -4px rgba(30, 215, 96, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .emerald-glow-btn:active {
+      transform: translateY(0);
+    }
+
+    /* 3D Flashcard Flip Mechanics */
+    .flashcard-scene {
+      perspective: 1400px;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.62s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Speed Match Tile States */
+    .match-tile {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s, border-color 0.2s, opacity 0.3s;
+    }
+
+    .match-tile:hover:not(.matched):not(.selected) {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(39, 39, 42, 0.78);
+    }
+
+    .match-tile.selected {
+      border-color: #1ED760;
+      background: rgba(29, 185, 84, 0.18);
+      box-shadow: 0 0 0 1px rgba(30, 215, 96, 0.45), 0 10px 25px -8px rgba(29, 185, 84, 0.4);
+      transform: scale(1.015);
+    }
+
+    .match-tile.matched {
+      border-color: rgba(29, 185, 84, 0.35);
+      background: rgba(29, 185, 84, 0.08);
+      opacity: 0.32;
+      pointer-events: none;
+      transform: scale(0.97);
+    }
+
+    @keyframes shakeTile {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .match-tile.wrong {
+      animation: shakeTile 0.35s ease;
+      border-color: #F43F5E;
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(9, 9, 11, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(29, 185, 84, 0.5);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#1DB954]/30 selection:text-[#1ED760] min-h-screen flex flex-col">
+
+  <!-- Top Frosted Glass Navigation Bar -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/[0.08] border-t-0 border-x-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1ED760] to-[#1DB954] flex items-center justify-center text-[#05160B] shadow-lg shadow-[#1DB954]/25">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M1.5 4.25L8.25 8.15V15.95L1.5 12.05V4.25ZM9.25 8.65L16 12.55V20.35L9.25 16.45V8.65ZM17 4.25L23.75 8.15V15.95L17 12.05V4.25ZM9.25 0L16 3.9V7.5L9.25 3.6V0Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold tracking-tight text-white text-base">TF-004 Studio</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">
+              TF 1.12 • 004
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400 hidden md:block">HashiCorp Certified: Terraform Associate</p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Switcher (Apple Segmented Glass Control) -->
+      <nav aria-label="Study Modes" class="flex items-center p-1 rounded-2xl bg-black/50 border border-white/[0.08] overflow-x-auto max-w-full">
+        <button data-nav="overview" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span>Overview</span>
+        </button>
+        <button data-nav="flashcards" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5">
+          <span>Flashcards</span>
+          <span id="navDueBadge" class="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-[#1DB954]/20 text-[#1ED760]">0</span>
+        </button>
+        <button data-nav="learn" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+          Learn
+        </button>
+        <button data-nav="match" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+          Match
+        </button>
+        <button data-nav="exam" class="nav-tab px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+          Exam Sim
+        </button>
+      </nav>
+
+      <!-- Right Status Pill: Streak & Scope -->
+      <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+        <div id="activeScopePill" class="px-3 py-1.5 rounded-full glass-pill text-xs text-zinc-300 flex items-center gap-2 cursor-pointer" title="Click to reset domain filter">
+          <span class="w-2 h-2 rounded-full bg-[#1ED760]"></span>
+          <span id="activeScopeText">All 8 Domains</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-full glass-pill text-xs font-mono text-zinc-200 flex items-center gap-1.5" title="Consecutive study days">
+          <span class="text-[#1ED760]">🔥</span>
+          <span id="headerStreakText">1d</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: OVERVIEW, WEAK-DOMAIN HEATMAP & DECK EXPLORER                 -->
+    <!-- ===================================================================== -->
+    <section id="view-overview" class="study-view space-y-6">
+      <!-- Top Telemetry KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Exam Readiness</span>
+            <span class="text-xs font-mono text-[#1ED760]">004 TARGET ≥70%</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiReadiness" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0%</span>
+            <span id="kpiReadinessLabel" class="text-xs text-zinc-400">Warming up</span>
+          </div>
+          <div class="mt-3 h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+            <div id="kpiReadinessBar" class="h-full rounded-full bg-gradient-to-r from-[#1DB954] to-[#1ED760] transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">SM-2 Due Today</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#1DB954]/15 text-[#1ED760]">SPACED QUEUE</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiDueCount" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0</span>
+            <span class="text-xs text-zinc-400">cards ready</span>
+          </div>
+          <button id="btnQuickReviewDue" class="mt-3 text-xs font-medium text-[#1ED760] hover:underline flex items-center gap-1">
+            <span>Start SM-2 review session</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Deck Mastery</span>
+            <span id="kpiTotalCards" class="text-xs font-mono text-zinc-400">52 CARDS</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiMasteredCount" class="text-2xl sm:text-3xl font-bold tracking-tight text-white">0</span>
+            <span class="text-xs text-zinc-400">mastered</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+            <span><strong id="kpiLearningCount" class="text-zinc-200">0</strong> learning</span>
+            <span>•</span>
+            <span><strong id="kpiWeakCount" class="text-amber-400">0</strong> weak</span>
+          </div>
+        </div>
+
+        <div class="glass-panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Match Best Time</span>
+            <span class="text-xs font-mono text-zinc-400">6 PAIRS</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpiMatchBest" class="text-2xl sm:text-3xl font-bold tracking-tight font-mono text-white">--.-s</span>
+            <span class="text-xs text-zinc-400">personal record</span>
+          </div>
+          <button onclick="switchView('match')" class="mt-3 text-xs font-medium text-[#1ED760] hover:underline flex items-center gap-1">
+            <span>Beat your record</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Action Launch Bar -->
+      <div class="glass-elevated rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#1ED760] animate-pulse"></span>
+            <h1 class="text-base sm:text-lg font-semibold text-white">HashiCorp Certified: Terraform Associate (004)</h1>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+            Grounded in Terraform 1.12 • 8 official domains • 34 sub-objectives (<code class="font-mono text-zinc-300">1a</code>–<code class="font-mono text-zinc-300">8d</code>) • 1 hr / 57 MCQ exam format.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+          <button id="btnDrillWeakAreas" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition flex items-center gap-2">
+            <span>🎯</span>
+            <span>Drill Weak Areas</span>
+          </button>
+          <button onclick="switchView('flashcards')" class="emerald-glow-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2">
+            <span>Study Flashcards</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 8-Domain Weak-Area Heatmap + 34 Sub-Objective Matrix -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">8-Domain Mastery &amp; Weak-Area Heatmap</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Click any domain to inspect its <code class="font-mono text-zinc-300">1a</code>–<code class="font-mono text-zinc-300">8d</code> sub-objectives or launch a targeted study session.</p>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-700"></span>Untested</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500/80"></span>&lt;60% Weak</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/85"></span>60–79%</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#1ED760]"></span>≥80% Strong</span>
+          </div>
+        </div>
+
+        <div id="domainHeatmapGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Deck Explorer, Custom Card Creator & State Portability -->
+      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-white">Terraform 004 Deck &amp; State Controls</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">Browse all cards by sub-objective, add custom notes/cards, or export your SM-2 state JSON.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnOpenAddCardModal" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/35 hover:bg-[#1DB954]/25 transition">
+              + Add Custom Card
+            </button>
+            <button id="btnExportState" class="px-3 py-2 rounded-xl text-xs font-medium glass-pill text-zinc-200">
+              Export State JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl text-xs font-medium glass-pill text-zinc-200 cursor-pointer">
+              Import State JSON
+              <input id="inputImportState" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btnResetProgress" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/25 transition">
+              Reset Stats
+            </button>
+          </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input
+            id="deckSearchInput"
+            type="text"
+            placeholder="Search HCL, CLI commands, objectives (e.g. 6b, Vault, for_each)..."
+            class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/[0.09] text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-[#1ED760]"
+          />
+          <select id="deckFilterSelect" class="px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/[0.09] text-xs sm:text-sm text-zinc-200 focus:outline-none focus:border-[#1ED760]">
+            <option value="all">All Cards (Full 004 Deck)</option>
+            <option value="due">Due for SM-2 Review</option>
+            <option value="weak">Weak / Missed Cards</option>
+            <option value="starred">Starred / Bookmarked</option>
+            <option value="1">Domain 1: IaC Concepts</option>
+            <option value="2">Domain 2: TF Fundamentals</option>
+            <option value="3">Domain 3: Core Workflow</option>
+            <option value="4">Domain 4: TF Configuration</option>
+            <option value="5">Domain 5: TF Modules</option>
+            <option value="6">Domain 6: State Management</option>
+            <option value="7">Domain 7: Maintain Infra</option>
+            <option value="8">Domain 8: HCP Terraform</option>
+          </select>
+        </div>
+
+        <div id="deckListContainer" class="divide-y divide-white/[0.06] max-h-[420px] overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: 3D FLIP FLASHCARDS + SM-2 SPACED REPETITION                   -->
+    <!-- ===================================================================== -->
+    <section id="view-flashcards" class="study-view hidden max-w-4xl mx-auto space-y-5">
+      <!-- Top Session Controls -->
+      <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="fcDomainSelect" class="px-3 py-1.5 rounded-xl bg-black/60 border border-white/[0.09] text-xs text-zinc-200 focus:outline-none focus:border-[#1ED760]">
+            <option value="all">All 8 Domains (1a–8d)</option>
+            <option value="due">Due SM-2 Queue Only</option>
+            <option value="weak">Weak / Missed Cards</option>
+            <option value="starred">Starred Cards</option>
+            <option value="1">1. IaC with Terraform</option>
+            <option value="2">2. Terraform Fundamentals</option>
+            <option value="3">3. Core Terraform Workflow</option>
+            <option value="4">4. Terraform Configuration</option>
+            <option value="5">5. Terraform Modules</option>
+            <option value="6">6. State Management</option>
+            <option value="7">7. Maintain Infrastructure</option>
+            <option value="8">8. HCP Terraform</option>
+          </select>
+
+          <button id="btnShuffleCards" class="px-3 py-1.5 rounded-xl glass-pill text-xs text-zinc-200 flex items-center gap-1.5">
+            <span>🔀</span>
+            <span>Shuffle</span>
+          </button>
+
+          <button id="btnSpeakCard" class="px-3 py-1.5 rounded-xl glass-pill text-xs text-zinc-200 flex items-center gap-1.5" title="Read card aloud">
+            <span>🔊</span>
+            <span class="hidden sm:inline">Speak</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span id="fcCounterText" class="font-mono text-xs text-zinc-400">1 / 52</span>
+          <div class="w-24 sm:w-32 h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+            <div id="fcProgressBar" class="h-full bg-[#1ED760] transition-all duration-300" style="width: 2%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Flip Card Stage -->
+      <div class="flashcard-scene select-none">
+        <div id="flashcardInner" class="flashcard-inner cursor-pointer" title="Click or press Space to flip">
+          <!-- FRONT FACE -->
+          <div class="flashcard-face flashcard-front glass-elevated p-6 sm:p-9 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="fcFrontDomainBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.06] text-zinc-300 border border-white/[0.08]">
+                  Domain 1
+                </span>
+                <span id="fcFrontObjBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">
+                  1a
+                </span>
+                <span id="fcFrontMasteryPill" class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-800 text-zinc-400">
+                  NEW
+                </span>
+              </div>
+
+              <button id="btnStarCard" type="button" class="p-2 rounded-xl glass-pill text-zinc-400 hover:text-amber-400 transition" title="Bookmark card (Key: M)">
+                <svg id="starIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="my-auto py-6 text-center space-y-3">
+              <div class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">Question / Concept</div>
+              <h2 id="fcFrontQuestion" class="text-xl sm:text-2xl md:text-[26px] font-semibold text-white leading-snug max-w-2xl mx-auto">
+                Loading Terraform 004 card...
+              </h2>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-white/[0.06]">
+              <span>Click card or press <kbd class="px-1.5 py-0.5 rounded bg-white/[0.07] font-mono text-zinc-300">Space</kbd> to flip</span>
+              <span id="fcAccuracyMini" class="font-mono">0/0 correct</span>
+            </div>
+          </div>
+
+          <!-- BACK FACE -->
+          <div class="flashcard-face flashcard-back glass-elevated p-6 sm:p-8 flex flex-col justify-between overflow-y-auto border-[#1DB954]/30">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-[#1DB954]/20 text-[#1ED760]">ANSWER</span>
+                <span id="fcBackObjLabel" class="text-xs font-mono text-zinc-400">Objective 1a</span>
+              </div>
+              <span class="text-[11px] text-zinc-500">Rate recall below (Keys 1–4)</span>
+            </div>
+
+            <div class="my-auto py-4 space-y-4">
+              <p id="fcBackAnswer" class="text-base sm:text-lg text-zinc-100 leading-relaxed font-medium">
+                Answer text
+              </p>
+
+              <div id="fcCodeWrapper" class="hidden rounded-xl bg-black/75 border border-white/[0.08] p-3.5 overflow-x-auto">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-[#1ED760]">Terraform 1.12 HCL / CLI</span>
+                </div>
+                <pre id="fcBackCode" class="font-mono text-xs sm:text-[13px] text-emerald-300 leading-relaxed whitespace-pre-wrap"></pre>
+              </div>
+
+              <div id="fcExamTipWrapper" class="rounded-xl bg-[#1DB954]/10 border border-[#1DB954]/25 p-3 flex items-start gap-2.5">
+                <span class="text-sm shrink-0">💡</span>
+                <p id="fcExamTip" class="text-xs text-zinc-200 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-white/[0.06]">
+              <span>Press <kbd class="px-1.5 py-0.5 rounded bg-white/[0.07] font-mono text-zinc-300">Space</kbd> to see front</span>
+              <span id="fcNextIntervalHint" class="font-mono text-[#1ED760]">SM-2 Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SM-2 Spaced Repetition Rating & Navigation Dock -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btnPrevCard" class="px-3.5 py-2 rounded-xl glass-pill text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+            <span>←</span>
+            <span>Prev</span>
+          </button>
+
+          <button id="btnFlipAction" class="px-5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.13] border border-white/[0.12] text-xs sm:text-sm font-semibold text-white transition">
+            Flip Card (Space)
+          </button>
+
+          <button id="btnNextCard" class="px-3.5 py-2 rounded-xl glass-pill text-xs font-medium text-zinc-300 flex items-center gap-1.5">
+            <span>Next</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- SM-2 Quality Buttons (1 = Again, 2 = Hard, 3 = Good, 4 = Easy) -->
+        <div class="grid grid-cols-4 gap-2 pt-2 border-t border-white/[0.07]">
+          <button data-sm2-grade="1" class="sm2-btn group p-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-center transition">
+            <div class="text-xs font-semibold text-rose-300">1 • Again</div>
+            <div id="sm2Hint1" class="text-[10px] font-mono text-rose-400/80 mt-0.5">&lt;1 min</div>
+          </button>
+          <button data-sm2-grade="2" class="sm2-btn group p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 text-center transition">
+            <div class="text-xs font-semibold text-amber-300">2 • Hard</div>
+            <div id="sm2Hint2" class="text-[10px] font-mono text-amber-400/80 mt-0.5">12 hrs</div>
+          </button>
+          <button data-sm2-grade="3" class="sm2-btn group p-2.5 rounded-xl bg-[#1DB954]/15 hover:bg-[#1DB954]/25 border border-[#1DB954]/35 text-center transition">
+            <div class="text-xs font-semibold text-[#1ED760]">3 • Good</div>
+            <div id="sm2Hint3" class="text-[10px] font-mono text-[#1ED760]/80 mt-0.5">1 day</div>
+          </button>
+          <button data-sm2-grade="4" class="sm2-btn group p-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 text-center transition">
+            <div class="text-xs font-semibold text-sky-300">4 • Easy</div>
+            <div id="sm2Hint4" class="text-[10px] font-mono text-sky-400/80 mt-0.5">4 days</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: ADAPTIVE LEARN MODE (MULTIPLE CHOICE + ACTIVE RECALL)         -->
+    <!-- ===================================================================== -->
+    <section id="view-learn" class="study-view hidden max-w-3xl mx-auto space-y-5">
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">
+            ADAPTIVE LEARN
+          </span>
+          <span id="learnRoundProgress" class="text-xs text-zinc-400 font-mono">Question 1 of 10</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono">
+          <span class="text-[#1ED760]">✓ <strong id="learnSessionCorrect">0</strong></span>
+          <span class="text-rose-400">✕ <strong id="learnSessionWrong">0</strong></span>
+          <button id="btnNewLearnRound" class="px-3 py-1.5 rounded-xl glass-pill text-zinc-200">New Round</button>
+        </div>
+      </div>
+
+      <div id="learnCardStage" class="glass-elevated rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between gap-2">
+          <span id="learnObjBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-white/[0.06] text-[#1ED760] border border-white/[0.08]">
+            Domain 4 • 4a
+          </span>
+          <span class="text-xs text-zinc-500">Press <kbd class="px-1.5 py-0.5 rounded bg-white/[0.07] font-mono text-zinc-300">1–4</kbd> to answer</span>
+        </div>
+
+        <h2 id="learnPromptText" class="text-lg sm:text-2xl font-semibold text-white leading-snug">
+          Prompt loading...
+        </h2>
+
+        <div id="learnOptionsGrid" class="space-y-2.5">
+          <!-- 4 Multiple Choice Glass Buttons -->
+        </div>
+
+        <div id="learnFeedbackBox" class="hidden rounded-2xl p-4 border space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span id="learnFeedbackTitle" class="text-sm font-semibold">Correct!</span>
+            <button id="btnLearnNext" class="emerald-glow-btn px-4 py-1.5 rounded-xl text-xs font-semibold">
+              Continue →
+            </button>
+          </div>
+          <p id="learnFeedbackDetail" class="text-xs sm:text-sm text-zinc-200 leading-relaxed"></p>
+          <pre id="learnFeedbackCode" class="hidden rounded-xl bg-black/70 border border-white/[0.08] p-3 font-mono text-xs text-emerald-300 overflow-x-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: SPEED MATCH PAIRS (QUIZLET TIMED TILE BOARD)                  -->
+    <!-- ===================================================================== -->
+    <section id="view-match" class="study-view hidden max-w-5xl mx-auto space-y-5">
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">
+            SPEED MATCH
+          </span>
+          <span class="text-xs text-zinc-400 hidden sm:inline">Match each Terraform 004 term/command with its exact definition</span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Timer</div>
+            <div id="matchTimerDisplay" class="font-mono text-lg sm:text-xl font-bold text-[#1ED760]">0.0s</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-mono text-zinc-500 uppercase">Best</div>
+            <div id="matchBestDisplay" class="font-mono text-sm font-semibold text-zinc-300">--.-s</div>
+          </div>
+          <button id="btnRestartMatch" class="emerald-glow-btn px-4 py-2 rounded-xl text-xs font-semibold">
+            New Board
+          </button>
+        </div>
+      </div>
+
+      <!-- 12-Tile Grid (6 Pairs) -->
+      <div id="matchBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Match Victory Summary Card -->
+      <div id="matchVictoryBanner" class="hidden glass-elevated rounded-3xl p-8 text-center space-y-4 border-[#1ED760]/40">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#1DB954]/20 text-3xl">⚡</div>
+        <h3 class="text-2xl font-bold text-white">Board Cleared!</h3>
+        <p class="text-sm text-zinc-300">
+          Finished in <span id="matchFinalTime" class="font-mono font-bold text-[#1ED760] text-lg">0.0s</span>
+          <span id="matchNewRecordTag" class="hidden ml-2 px-2 py-0.5 rounded-full text-xs font-mono bg-[#1ED760] text-black font-bold">NEW RECORD</span>
+        </p>
+        <button id="btnPlayMatchAgain" class="emerald-glow-btn px-6 py-2.5 rounded-xl text-sm font-semibold">
+          Play Another Round
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: TIMED 004 EXAM SIMULATOR                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-exam" class="study-view hidden max-w-4xl mx-auto space-y-5">
+      <!-- Intro / Configuration Screen -->
+      <div id="examSetupScreen" class="glass-elevated rounded-3xl p-6 sm:p-9 space-y-6">
+        <div class="space-y-2">
+          <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">
+            004 EXAM SIMULATOR • TERRAFORM 1.12
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Practice Exam Mode</h2>
+          <p class="text-sm text-zinc-400 max-w-2xl leading-relaxed">
+            Calibrated to the official HashiCorp Certified: Terraform Associate (004) exam blueprint (1-hour format, multiple choice, weighted across all 8 domains). Missed objectives automatically feed into your Weak-Area Heatmap.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button data-exam-len="15" class="exam-start-btn glass-panel hover:border-[#1ED760]/50 rounded-2xl p-4 text-left transition group">
+            <div class="text-xs font-mono text-[#1ED760]">QUICK SPRINT</div>
+            <div class="text-lg font-bold text-white mt-1">15 Questions</div>
+            <div class="text-xs text-zinc-400 mt-1">15 min timer • Rapid readiness check</div>
+          </button>
+          <button data-exam-len="30" class="exam-start-btn glass-panel hover:border-[#1ED760]/50 rounded-2xl p-4 text-left transition group">
+            <div class="text-xs font-mono text-[#1ED760]">HALF EXAM</div>
+            <div class="text-lg font-bold text-white mt-1">30 Questions</div>
+            <div class="text-xs text-zinc-400 mt-1">30 min timer • Full 8-domain coverage</div>
+          </button>
+          <button data-exam-len="50" class="exam-start-btn glass-panel hover:border-[#1ED760]/50 rounded-2xl p-4 text-left transition group">
+            <div class="text-xs font-mono text-[#1ED760]">FULL SIMULATION</div>
+            <div class="text-lg font-bold text-white mt-1">50 Questions</div>
+            <div class="text-xs text-zinc-400 mt-1">55 min timer • Real exam stamina</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Exam Screen -->
+      <div id="examActiveScreen" class="hidden space-y-4">
+        <div class="glass-panel rounded-2xl p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span id="examQCounter" class="font-mono text-xs sm:text-sm font-semibold text-white">Question 1 / 15</span>
+            <span id="examDomainPill" class="hidden sm:inline-block px-2.5 py-0.5 rounded-lg text-xs font-mono bg-white/[0.06] text-zinc-300">Domain 1</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="examClockDisplay" class="font-mono text-sm sm:text-base font-bold text-[#1ED760]">15:00</span>
+            <button id="btnSubmitExamNow" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.08] hover:bg-white/[0.14] text-zinc-200">
+              Finish Exam
+            </button>
+          </div>
+        </div>
+
+        <div class="glass-elevated rounded-3xl p-6 sm:p-8 space-y-6">
+          <h3 id="examQuestionText" class="text-lg sm:text-xl font-semibold text-white leading-snug"></h3>
+          <div id="examChoicesList" class="space-y-2.5"></div>
+          <div class="flex items-center justify-between pt-3 border-t border-white/[0.07]">
+            <button id="btnExamPrev" class="px-4 py-2 rounded-xl glass-pill text-xs font-medium text-zinc-300">← Previous</button>
+            <button id="btnExamNext" class="emerald-glow-btn px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Exam Results Screen -->
+      <div id="examResultsScreen" class="hidden glass-elevated rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+          <div>
+            <span id="examPassBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#1DB954]/20 text-[#1ED760]">PASSED (≥70%)</span>
+            <h3 class="text-2xl sm:text-3xl font-bold text-white mt-2">Exam Score: <span id="examFinalScorePct" class="text-[#1ED760]">80%</span></h3>
+            <p id="examFinalScoreRaw" class="text-xs sm:text-sm text-zinc-400 mt-0.5">12 of 15 correct</p>
+          </div>
+          <div class="flex gap-2.5">
+            <button id="btnDrillMissedExam" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition">
+              🎯 Drill Missed Objectives
+            </button>
+            <button id="btnRetakeExam" class="emerald-glow-btn px-4 py-2.5 rounded-xl text-xs font-semibold">
+              New Exam
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">Domain Breakdown</h4>
+          <div id="examDomainBreakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-3">Question Review</h4>
+          <div id="examReviewList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Add Custom Flashcard Modal (Apple Glass Sheet) -->
+  <div id="addCardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md">
+    <div class="glass-elevated rounded-3xl max-w-lg w-full p-6 space-y-4 border-white/[0.14]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Add Custom Terraform 004 Card</h3>
+        <button id="btnCloseAddModal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <form id="addCardForm" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Domain (1–8)</label>
+            <select id="newCardDomain" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs text-white">
+              <option value="1">1. IaC with Terraform</option>
+              <option value="2">2. Terraform Fundamentals</option>
+              <option value="3">3. Core Workflow</option>
+              <option value="4" selected>4. Configuration</option>
+              <option value="5">5. Modules</option>
+              <option value="6">6. State Management</option>
+              <option value="7">7. Maintain Infra</option>
+              <option value="8">8. HCP Terraform</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-mono text-zinc-400 mb-1">Sub-Objective (e.g. 4g)</label>
+            <input id="newCardObj" type="text" required placeholder="4g" value="4g" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs font-mono text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-zinc-400 mb-1">Front (Question / CLI / Scenario)</label>
+          <textarea id="newCardFront" rows="2" required placeholder="What does the check block in Terraform verify?" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-zinc-400 mb-1">Back (Concise Exam Answer)</label>
+          <textarea id="newCardBack" rows="2" required placeholder="Continuous infrastructure assertions evaluated after apply; failures emit warnings without blocking apply." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs text-white"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-zinc-400 mb-1">HCL / CLI Snippet (Optional)</label>
+          <textarea id="newCardCode" rows="2" placeholder='check "health" { assert { condition = ... } }' class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs font-mono text-emerald-300"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-mono text-zinc-400 mb-1">Exam Tip / Trap Warning (Optional)</label>
+          <input id="newCardTip" type="text" placeholder="Unlike precondition/postcondition, check blocks never halt terraform apply." class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/[0.1] text-xs text-white" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelAddModal" class="px-4 py-2 rounded-xl glass-pill text-xs text-zinc-300">Cancel</button>
+          <button type="submit" class="emerald-glow-btn px-5 py-2 rounded-xl text-xs font-semibold">Save Card</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. OFFICIAL TERRAFORM ASSOCIATE (004) SYLLABUS METADATA (TERRAFORM 1.12)
+    // =========================================================================
+    const DOMAINS_004 = [
+      {
+        id: 1,
+        shortTitle: '1. IaC with Terraform',
+        title: '1. Infrastructure as Code (IaC) with Terraform',
+        objectives: [
+          { code: '1a', text: 'Explain what IaC is' },
+          { code: '1b', text: 'Describe the advantages of IaC patterns' },
+          { code: '1c', text: 'Explain how Terraform manages multi-cloud, hybrid cloud, and service-agnostic workflows' }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: '2. Terraform Fundamentals',
+        title: '2. Terraform fundamentals',
+        objectives: [
+          { code: '2a', text: 'Install and version Terraform providers' },
+          { code: '2b', text: 'Describe how Terraform uses providers' },
+          { code: '2c', text: 'Write Terraform configuration using multiple providers' },
+          { code: '2d', text: 'Explain how Terraform uses and manages state' }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: '3. Core TF Workflow',
+        title: '3. Core Terraform workflow',
+        objectives: [
+          { code: '3a', text: 'Describe the Terraform workflow' },
+          { code: '3b', text: 'Initialize a Terraform working directory' },
+          { code: '3c', text: 'Validate a Terraform configuration' },
+          { code: '3d', text: 'Generate and review an execution plan for Terraform' },
+          { code: '3e', text: 'Apply changes to infrastructure with Terraform' },
+          { code: '3f', text: 'Destroy Terraform-managed infrastructure' },
+          { code: '3g', text: 'Apply formatting and style adjustments to a configuration' }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: '4. TF Configuration',
+        title: '4. Terraform configuration',
+        objectives: [
+          { code: '4a', text: 'Use and differentiate resource and data blocks' },
+          { code: '4b', text: 'Refer to resource attributes and create cross-resource references' },
+          { code: '4c', text: 'Use variables and outputs' },
+          { code: '4d', text: 'Understand and use complex types' },
+          { code: '4e', text: 'Write dynamic configuration using expressions and functions' },
+          { code: '4f', text: 'Define resource dependencies in configuration' },
+          { code: '4g', text: 'Validate configuration using custom conditions' },
+          { code: '4h', text: 'Understand best practices for managing sensitive data, including secrets management with Vault' }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: '5. Terraform Modules',
+        title: '5. Terraform modules',
+        objectives: [
+          { code: '5a', text: 'Explain how Terraform sources modules' },
+          { code: '5b', text: 'Describe variable scope within modules' },
+          { code: '5c', text: 'Use modules in configuration' },
+          { code: '5d', text: 'Manage module versions' }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: '6. State Management',
+        title: '6. Terraform state management',
+        objectives: [
+          { code: '6a', text: 'Describe the local backend' },
+          { code: '6b', text: 'Describe state locking' },
+          { code: '6c', text: 'Configure remote state using the backend block' },
+          { code: '6d', text: 'Manage resource drift and Terraform state' }
+        ]
+      },
+      {
+        id: 7,
+        shortTitle: '7. Maintain Infra',
+        title: '7. Maintain infrastructure with Terraform',
+        objectives: [
+          { code: '7a', text: 'Import existing infrastructure into your Terraform workspace' },
+          { code: '7b', text: 'Use the CLI to inspect state' },
+          { code: '7c', text: 'Describe when and how to use verbose logging' }
+        ]
+      },
+      {
+        id: 8,
+        shortTitle: '8. HCP Terraform',
+        title: '8. HCP Terraform',
+        objectives: [
+          { code: '8a', text: 'Use HCP Terraform to create infrastructure' },
+          { code: '8b', text: 'Describe HCP Terraform collaboration and governance features' },
+          { code: '8c', text: 'Describe how to organize and use HCP Terraform workspaces and projects' },
+          { code: '8d', text: 'Configure and use HCP Terraform integration' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. GROUNDED STARTER DECK (52 CARDS COVERING ALL 34 OBJECTIVES 1a–8d)
+    // =========================================================================
+    const STARTER_CARDS = [
+      // DOMAIN 1: IaC with Terraform (1a, 1b, 1c)
+      {
+        id: 'tf004-1a-1',
+        domainId: 1,
+        objectiveCode: '1a',
+        front: 'What is Infrastructure as Code (IaC) and how does Terraform declare infrastructure?',
+        back: 'IaC is managing and provisioning infrastructure through machine-readable definition files rather than manual clicks. Terraform uses a declarative HCL model where you specify the desired end state, and Terraform computes the execution steps.',
+        hclOrCli: 'resource "aws_s3_bucket" "logs" {\n  bucket = "prod-audit-logs-004"\n}',
+        examTip: 'Declarative ("what" end state you want) vs Imperative ("how" step-by-step commands to reach it).'
+      },
+      {
+        id: 'tf004-1b-1',
+        domainId: 1,
+        objectiveCode: '1b',
+        front: 'What are the primary advantages of Infrastructure as Code (IaC) patterns?',
+        back: 'Idempotency (re-running produces the same state), version-controlled auditability in Git, repeatable environments (dev/stage/prod), automated CI/CD provisioning, and reduced human configuration drift.',
+        hclOrCli: '# Idempotent workflow: running apply twice with no config changes -> 0 added, 0 changed, 0 destroyed',
+        examTip: 'Exam questions frequently test "idempotency" and "consistency across environments" as core IaC benefits.'
+      },
+      {
+        id: 'tf004-1c-1',
+        domainId: 1,
+        objectiveCode: '1c',
+        front: 'How does Terraform manage multi-cloud, hybrid cloud, and service-agnostic workflows?',
+        back: 'Through a unified HCL syntax and pluggable Provider architecture. Unlike cloud-specific tools (CloudFormation, Bicep), Terraform orchestrates resources across AWS, Azure, GCP, on-prem VMware, and SaaS APIs in a single dependency graph.',
+        hclOrCli: 'resource "aws_route53_record" "app" {\n  records = [azurerm_public_ip.edge.ip_address]\n}',
+        examTip: 'Terraform is cloud-agnostic (same workflow/language), NOT cloud-abstracted (you still configure provider-specific resource types).'
+      },
+
+      // DOMAIN 2: Terraform Fundamentals (2a, 2b, 2c, 2d)
+      {
+        id: 'tf004-2a-1',
+        domainId: 2,
+        objectiveCode: '2a',
+        front: 'Which file pins exact provider versions and cryptographic checksums across a team?',
+        back: 'The dependency lock file (.terraform.lock.hcl), created or updated during `terraform init`. It should be committed to version control so all team members and CI pipelines install identical provider binaries.',
+        hclOrCli: 'terraform {\n  required_providers {\n    aws = {\n      source  = "hashicorp/aws"\n      version = "~> 5.80"\n    }\n  }\n}',
+        examTip: 'Use `terraform init -upgrade` to update providers within version constraints and rewrite `.terraform.lock.hcl`.'
+      },
+      {
+        id: 'tf004-2a-2',
+        domainId: 2,
+        objectiveCode: '2a',
+        front: 'What does the pessimistic version constraint `version = "~> 5.4.0"` allow?',
+        back: 'It allows only the rightmost version component to increment: `>= 5.4.0` and `< 5.5.0` (patch releases only, such as `5.4.9`, but not `5.5.0`).',
+        hclOrCli: 'version = "~> 5.4.0"  # Allows 5.4.x; blocks 5.5.0\nversion = "~> 5.4"    # Allows 5.x; blocks 6.0.0',
+        examTip: 'Count the segments! Two segments (`~> 1.2`) pins major (`1.x`); three segments (`~> 1.2.3`) pins major.minor (`1.2.x`).'
+      },
+      {
+        id: 'tf004-2b-1',
+        domainId: 2,
+        objectiveCode: '2b',
+        front: 'How does Terraform Core interact with Providers under the hood?',
+        back: 'Providers are standalone Go binaries downloaded into `.terraform/providers/` during `terraform init`. Terraform Core communicates with each provider plugin locally over gRPC (RPC) to translate HCL into upstream REST/API CRUD calls.',
+        hclOrCli: '# Directory where terraform init caches provider binaries:\n.terraform/providers/registry.terraform.io/hashicorp/aws/',
+        examTip: 'Terraform Core manages the dependency graph and state; Providers handle authentication and API lifecycle for a specific platform.'
+      },
+      {
+        id: 'tf004-2c-1',
+        domainId: 2,
+        objectiveCode: '2c',
+        front: 'How do you configure multiple instances of the same provider (e.g., two AWS regions) in one configuration?',
+        back: 'Define a default `provider` block and additional `provider` blocks with the `alias` meta-argument, then reference them in resources or modules using `provider = aws.west`.',
+        hclOrCli: 'provider "aws" {\n  region = "us-east-1"\n}\n\nprovider "aws" {\n  alias  = "west"\n  region = "us-west-2"\n}\n\nresource "aws_s3_bucket" "dr" {\n  provider = aws.west\n  bucket   = "dr-replica-bucket"\n}',
+        examTip: 'Do NOT put `alias` inside `required_providers`; `alias` belongs inside the `provider` configuration block.'
+      },
+      {
+        id: 'tf004-2d-1',
+        domainId: 2,
+        objectiveCode: '2d',
+        front: 'Why does Terraform require a state file (`terraform.tfstate`)?',
+        back: 'State maps HCL resource blocks to real-world cloud resource IDs, tracks resource metadata and dependency ordering, caches attributes for performance, and enables diff computation during `terraform plan`.',
+        hclOrCli: '# State maps: aws_instance.web -> "i-09f8a7b6c5d4e3f2a"',
+        examTip: 'Without state, Terraform cannot know which existing cloud objects it owns versus unmanaged infrastructure.'
+      },
+
+      // DOMAIN 3: Core Terraform Workflow (3a, 3b, 3c, 3d, 3e, 3f, 3g)
+      {
+        id: 'tf004-3a-1',
+        domainId: 3,
+        objectiveCode: '3a',
+        front: 'What are the three core stages of the standard Terraform workflow?',
+        back: '1. Write (author/edit `.tf` HCL files) → 2. Plan (`terraform plan` previews changes against state & real infra) → 3. Apply (`terraform apply` executes the approved plan and updates state).',
+        hclOrCli: 'terraform init -> terraform plan -> terraform apply',
+        examTip: 'Always run `terraform init` first in a new or cloned working directory before planning or applying.'
+      },
+      {
+        id: 'tf004-3b-1',
+        domainId: 3,
+        objectiveCode: '3b',
+        front: 'What actions does `terraform init` perform when initializing a working directory?',
+        back: '1. Configures the state backend (`local`, `s3`, `cloud`, etc.), 2. Downloads & installs required provider plugins, 3. Downloads referenced modules into `.terraform/modules/`, and 4. Generates/verifies `.terraform.lock.hcl`.',
+        hclOrCli: 'terraform init\nterraform init -migrate-state   # When changing backend config\nterraform init -reconfigure     # Ignore existing backend state',
+        examTip: '`terraform init` is safe to run multiple times (idempotent) and does NOT create cloud infrastructure or state files.'
+      },
+      {
+        id: 'tf004-3c-1',
+        domainId: 3,
+        objectiveCode: '3c',
+        front: 'What does `terraform validate` check, and does it contact remote cloud APIs?',
+        back: '`terraform validate` checks HCL syntax, internal attribute types, variable references, and argument validity locally without accessing remote state or cloud provider APIs.',
+        hclOrCli: 'terraform validate\n# Returns: Success! The configuration is valid.',
+        examTip: 'You must run `terraform init` before `terraform validate` because provider schemas are required to validate resource arguments.'
+      },
+      {
+        id: 'tf004-3d-1',
+        domainId: 3,
+        objectiveCode: '3d',
+        front: 'How do you save a speculative execution plan to a binary file and apply that exact plan later?',
+        back: 'Run `terraform plan -out=tfplan` to serialize the exact execution plan, then run `terraform apply tfplan` (which executes immediately without prompting for interactive confirmation).',
+        hclOrCli: 'terraform plan -out=tfplan\nterraform apply tfplan',
+        examTip: 'Saved plan files contain sensitive variable values and state data—never commit binary plan files to Git.'
+      },
+      {
+        id: 'tf004-3e-1',
+        domainId: 3,
+        objectiveCode: '3e',
+        front: 'How do you execute `terraform apply` non-interactively in an automated CI/CD pipeline?',
+        back: 'Either pass `-auto-approve` (`terraform apply -auto-approve`) or pass a previously saved plan file (`terraform apply tfplan`).',
+        hclOrCli: 'terraform apply -auto-approve',
+        examTip: 'In HCP Terraform VCS-driven runs, runs can require manual confirmation or auto-apply depending on workspace settings.'
+      },
+      {
+        id: 'tf004-3f-1',
+        domainId: 3,
+        objectiveCode: '3f',
+        front: 'What are the two ways to destroy Terraform-managed infrastructure?',
+        back: 'Run `terraform destroy` (or its alias `terraform apply -destroy`). You can preview destruction first with `terraform plan -destroy`.',
+        hclOrCli: 'terraform plan -destroy\nterraform destroy\n# Or equivalently:\nterraform apply -destroy',
+        examTip: 'Terraform destroys resources in reverse dependency order (dependents first, dependencies last).'
+      },
+      {
+        id: 'tf004-3g-1',
+        domainId: 3,
+        objectiveCode: '3g',
+        front: 'Which CLI command formats `.tf` files to canonical HCL style, and which flags check formatting in CI?',
+        back: '`terraform fmt` rewrites `.tf` files in place. Use `terraform fmt -check` in CI (exits non-zero if unformatted), `-diff` to show formatting changes, and `-recursive` for subdirectories.',
+        hclOrCli: 'terraform fmt -recursive\nterraform fmt -check -diff',
+        examTip: '`terraform fmt` does NOT require `terraform init` and does NOT validate semantic correctness.'
+      },
+
+      // DOMAIN 4: Terraform Configuration (4a, 4b, 4c, 4d, 4e, 4f, 4g, 4h)
+      {
+        id: 'tf004-4a-1',
+        domainId: 4,
+        objectiveCode: '4a',
+        front: 'What is the fundamental difference between a `resource` block and a `data` block?',
+        back: 'A `resource` block manages the full CRUD lifecycle (create, read, update, destroy) of infrastructure. A `data` block performs a read-only query to fetch attributes of existing external or pre-provisioned infrastructure.',
+        hclOrCli: 'data "aws_ami" "ubuntu" {\n  most_recent = true\n  owners      = ["099720109477"]\n}\n\nresource "aws_instance" "web" {\n  ami = data.aws_ami.ubuntu.id\n}',
+        examTip: 'Data source addresses always start with `data.<PROVIDER>_<TYPE>.<NAME>.<ATTR>`.'
+      },
+      {
+        id: 'tf004-4b-1',
+        domainId: 4,
+        objectiveCode: '4b',
+        front: 'How do you reference an attribute of a managed resource in another block?',
+        back: 'Using the expression `<RESOURCE_TYPE>.<LOCAL_NAME>.<ATTRIBUTE>` (for example, `aws_vpc.main.id`). This also creates an implicit dependency between the two resources.',
+        hclOrCli: 'resource "aws_subnet" "public" {\n  vpc_id     = aws_vpc.main.id\n  cidr_block = "10.0.1.0/24"\n}',
+        examTip: 'Remember: `resource` references omit the `resource.` prefix (`aws_vpc.main.id`), whereas `data` blocks require `data.` (`data.aws_vpc.main.id`).'
+      },
+      {
+        id: 'tf004-4c-1',
+        domainId: 4,
+        objectiveCode: '4c',
+        front: 'What is the precedence order (lowest to highest) for input variable values in Terraform?',
+        back: '1. `default` in `variable` block → 2. `TF_VAR_<name>` env vars → 3. `terraform.tfvars` → 4. `terraform.tfvars.json` → 5. `*.auto.tfvars` / `*.auto.tfvars.json` (lexical order) → 6. `-var` and `-var-file` CLI flags (highest).',
+        hclOrCli: 'export TF_VAR_region="us-east-1"\nterraform apply -var="region=eu-west-1"  # Wins!',
+        examTip: 'CLI flags (`-var` and `-var-file`) always override environment variables and `.tfvars` files.'
+      },
+      {
+        id: 'tf004-4c-2',
+        domainId: 4,
+        objectiveCode: '4c',
+        front: 'How do `output` values behave in root modules vs child modules?',
+        back: 'In a root module, `output` values are printed to the CLI after `terraform apply` and queryable via `terraform output`. In a child module, `output` values expose attributes to the parent module via `module.<NAME>.<OUTPUT>`.',
+        hclOrCli: 'output "db_endpoint" {\n  value       = aws_db_instance.main.endpoint\n  description = "RDS connection endpoint"\n}',
+        examTip: 'Child module resources are encapsulated—parents can ONLY access values explicitly exposed via `output` blocks.'
+      },
+      {
+        id: 'tf004-4d-1',
+        domainId: 4,
+        objectiveCode: '4d',
+        front: 'How do Terraform collection types (`list`, `set`, `map`) differ from structural types (`object`, `tuple`)?',
+        back: 'Collection types (`list(T)`, `set(T)`, `map(T)`) require all elements to share a single uniform type `T` (`set` is unordered & deduplicated). Structural types (`object({...})`, `tuple([...])`) allow mixed types per attribute/position.',
+        hclOrCli: 'variable "service_config" {\n  type = object({\n    name     = string\n    replicas = number\n    enabled  = bool\n  })\n}',
+        examTip: '`for_each` accepts a `map` or a `set(string)`—if you have a `list(string)`, convert it with `toset(var.list)`.'
+      },
+      {
+        id: 'tf004-4e-1',
+        domainId: 4,
+        objectiveCode: '4e',
+        front: 'Why is `for_each` generally preferred over `count` when provisioning multiple distinct instances?',
+        back: '`count` indexes instances by integer position (`[0]`, `[1]`), so removing an item from the middle shifts indices and recreates subsequent resources. `for_each` indexes by stable map/set keys (`["prod"]`), isolating additions/removals.',
+        hclOrCli: 'resource "aws_iam_user" "devs" {\n  for_each = toset(["alice", "bob", "charlie"])\n  name     = each.key\n}',
+        examTip: 'You cannot use both `count` and `for_each` in the same resource or module block.'
+      },
+      {
+        id: 'tf004-4e-2',
+        domainId: 4,
+        objectiveCode: '4e',
+        front: 'When do you use a `dynamic` block in HCL?',
+        back: 'A `dynamic` block generates repeatable nested configuration blocks (such as `ingress` rules inside `aws_security_group`) from a collection using `for_each` and a `content` block.',
+        hclOrCli: 'dynamic "ingress" {\n  for_each = var.ports\n  content {\n    from_port   = ingress.value\n    to_port     = ingress.value\n    protocol    = "tcp"\n    cidr_blocks = ["0.0.0.0/0"]\n  }\n}',
+        examTip: 'By default, the iterator variable inside `content` matches the `dynamic` block label (`ingress.value`), unless overridden with `iterator`.'
+      },
+      {
+        id: 'tf004-4f-1',
+        domainId: 4,
+        objectiveCode: '4f',
+        front: 'When should you use explicit `depends_on` instead of relying on implicit dependencies?',
+        back: 'Use `depends_on` only when a resource depends on hidden side effects of another resource (such as an IAM policy attachment or route table entry) that is NOT referenced in its arguments.',
+        hclOrCli: 'resource "aws_instance" "worker" {\n  ami           = data.aws_ami.ubuntu.id\n  instance_type = "t3.micro"\n  depends_on    = [aws_iam_role_policy_attachment.s3_read]\n}',
+        examTip: '`depends_on` accepts a list of resource or module references and should be used sparingly to avoid overly conservative plan diffs.'
+      },
+      {
+        id: 'tf004-4g-1',
+        domainId: 4,
+        objectiveCode: '4g',
+        front: 'Compare variable `validation`, lifecycle `precondition`/`postcondition`, and `check` blocks in Terraform 1.12.',
+        back: '• `validation` (in `variable`): validates input values early.\n• `precondition`/`postcondition` (in `lifecycle`): halts plan/apply with an error if resource/data/output assumptions fail.\n• `check` block: runs continuous assertions after apply and emits warnings without halting apply.',
+        hclOrCli: 'check "api_health" {\n  data "http" "endpoint" { url = "https://example.com/health" }\n  assert {\n    condition     = data.http.endpoint.status_code == 200\n    error_message = "Health check returned non-200"\n  }\n}',
+        examTip: 'Key 004 distinction: `precondition`/`postcondition` fail the run; `check` blocks produce warnings only.'
+      },
+      {
+        id: 'tf004-4h-1',
+        domainId: 4,
+        objectiveCode: '4h',
+        front: 'How does `sensitive = true` protect values, and what does it NOT prevent?',
+        back: '`sensitive = true` redacts variable or output values from CLI stdout/plan logs, preventing accidental terminal exposure. However, the plaintext value is STILL stored inside `terraform.tfstate`!',
+        hclOrCli: 'variable "db_password" {\n  type      = string\n  sensitive = true\n}',
+        examTip: 'To avoid storing secrets in state (Terraform 1.11/1.12), use `ephemeral` resources/variables with write-only arguments (`password_wo`) or fetch secrets dynamically via HashiCorp Vault.'
+      },
+      {
+        id: 'tf004-4h-2',
+        domainId: 4,
+        objectiveCode: '4h',
+        front: 'How do HashiCorp Vault and Terraform 1.12 `ephemeral` blocks improve secrets management?',
+        back: 'Vault dynamically leases short-lived credentials at runtime instead of hardcoding secrets in `.tf` files. In Terraform 1.11/1.12, `ephemeral` blocks and write-only resource attributes pass secrets during apply without persisting them to state or plan files.',
+        hclOrCli: 'ephemeral "vault_kv_secret_v2" "db" {\n  mount = "secret"\n  name  = "prod/db"\n}',
+        examTip: 'Always encrypt remote state at rest (S3 KMS, HCP Terraform) and restrict state IAM access because traditional state files store sensitive attributes.'
+      },
+
+      // DOMAIN 5: Terraform Modules (5a, 5b, 5c, 5d)
+      {
+        id: 'tf004-5a-1',
+        domainId: 5,
+        objectiveCode: '5a',
+        front: 'Which module `source` locations does Terraform support natively?',
+        back: 'Local paths (`./modules/vpc`), Public & Private Terraform Registries (`hashicorp/consul/aws`), GitHub/Bitbucket/generic Git URLs (`git::https://...`), HTTP URLs, and S3/GCS buckets.',
+        hclOrCli: 'module "vpc" {\n  source  = "terraform-aws-modules/vpc/aws"\n  version = "5.16.0"\n}',
+        examTip: 'Local module paths must start with `./` or `../` so Terraform distinguishes them from Terraform Registry namespaces.'
+      },
+      {
+        id: 'tf004-5b-1',
+        domainId: 5,
+        objectiveCode: '5b',
+        front: 'How does variable and resource scope work inside a Terraform child module?',
+        back: 'Modules are strictly encapsulated scopes. A child module cannot read root/parent variables or local values unless explicitly passed as input arguments, and parents can only read child values declared in `output` blocks.',
+        hclOrCli: '# Parent passes input -> Child defines variable "cidr" -> Child defines output "vpc_id" -> Parent reads module.net.vpc_id',
+        examTip: 'There are no global variables in Terraform—every input must cross the `module` block boundary explicitly.'
+      },
+      {
+        id: 'tf004-5c-1',
+        domainId: 5,
+        objectiveCode: '5c',
+        front: 'What command must be run whenever you add a new `module` block or change a module `source`?',
+        back: '`terraform init` (or `terraform get` for downloading modules only), which installs the module source into `.terraform/modules/`.',
+        hclOrCli: 'terraform init\n# Downloads module source into .terraform/modules/',
+        examTip: 'If you edit a local module (`./modules/app`), you do NOT need to re-run `terraform init` unless you add providers or nested modules.'
+      },
+      {
+        id: 'tf004-5d-1',
+        domainId: 5,
+        objectiveCode: '5d',
+        front: 'How do you pin module versions for Registry modules vs Git repository modules?',
+        back: 'For Terraform Registry modules, use the `version` argument (`version = "~> 5.0"`). For Git sources, append `?ref=<tag-or-commit>` to the `source` URL (`version` argument is not supported for Git URLs).',
+        hclOrCli: 'module "git_mod" {\n  source = "git::https://example.com/vpc.git?ref=v1.4.2"\n}',
+        examTip: 'Exam favorite: `version` meta-argument ONLY works with Registry module sources, never local paths or Git URLs.'
+      },
+
+      // DOMAIN 6: Terraform State Management (6a, 6b, 6c, 6d)
+      {
+        id: 'tf004-6a-1',
+        domainId: 6,
+        objectiveCode: '6a',
+        front: 'Where does Terraform store state by default when no `backend` or `cloud` block is configured?',
+        back: 'Using the `local` backend, which writes JSON state to `terraform.tfstate` in the current working directory (and creates `terraform.tfstate.backup` on updates).',
+        hclOrCli: 'terraform {\n  backend "local" {\n    path = "terraform.tfstate"\n  }\n}',
+        examTip: 'Local state lacks shared team access and encryption at rest—never commit `terraform.tfstate` to Git.'
+      },
+      {
+        id: 'tf004-6b-1',
+        domainId: 6,
+        objectiveCode: '6b',
+        front: 'What is state locking, and how do you manually release a stuck lock after a CI runner crash?',
+        back: 'State locking prevents concurrent `apply` operations from corrupting the state file. If a lock remains orphaned after a crash, inspect the Lock ID from the error output and run `terraform force-unlock <LOCK_ID>`.',
+        hclOrCli: 'terraform force-unlock 9a8b7c6d-1234-5678-90ab-cdef12345678',
+        examTip: 'You can bypass locking with `-lock=false` (dangerous!), though `force-unlock` is the standard recovery command.'
+      },
+      {
+        id: 'tf004-6c-1',
+        domainId: 6,
+        objectiveCode: '6c',
+        front: 'How do you configure remote state in S3 (Terraform 1.10+/1.12) and share its outputs with another workspace?',
+        back: 'Configure a `backend "s3"` block (Terraform 1.10+ supports native S3 lockfiles via `use_lockfile = true` without DynamoDB). Another root config reads those outputs using the `terraform_remote_state` data source.',
+        hclOrCli: 'terraform {\n  backend "s3" {\n    bucket       = "acme-tf-state"\n    key          = "network/terraform.tfstate"\n    region       = "us-east-1"\n    use_lockfile = true\n    encrypt      = true\n  }\n}',
+        examTip: '`backend` blocks cannot use variables or interpolations—pass partial credentials/configs via `-backend-config` during `terraform init`.'
+      },
+      {
+        id: 'tf004-6d-1',
+        domainId: 6,
+        objectiveCode: '6d',
+        front: 'How do you detect and reconcile out-of-band manual changes (resource drift) without modifying infrastructure?',
+        back: 'Run `terraform plan -refresh-only` to inspect drift between state and real cloud resources, then `terraform apply -refresh-only` to accept real-world values into state without altering cloud resources.',
+        hclOrCli: 'terraform plan -refresh-only\nterraform apply -refresh-only',
+        examTip: '`terraform apply -refresh-only` replaces the deprecated standalone `terraform refresh` command because it prompts for confirmation first.'
+      },
+      {
+        id: 'tf004-6d-2',
+        domainId: 6,
+        objectiveCode: '6d',
+        front: 'How do declarative `moved` and `removed` blocks refactor state without destroying resources?',
+        back: '• `moved` block: renames a resource address or moves it into a module in state without destroy/recreate.\n• `removed` block (`lifecycle { destroy = false }`): drops a resource from Terraform state while leaving the real cloud resource intact.',
+        hclOrCli: 'moved {\n  from = aws_instance.old_name\n  to   = module.compute.aws_instance.app\n}\n\nremoved {\n  from = aws_s3_bucket.legacy\n  lifecycle { destroy = false }\n}',
+        examTip: 'Declarative `moved` and `removed` blocks are preferred over imperative `terraform state mv/rm` for team GitOps workflows.'
+      },
+
+      // DOMAIN 7: Maintain Infrastructure with Terraform (7a, 7b, 7c)
+      {
+        id: 'tf004-7a-1',
+        domainId: 7,
+        objectiveCode: '7a',
+        front: 'How does the declarative `import` block (with `-generate-config-out`) import existing cloud resources?',
+        back: 'Add an `import { to = ... id = "..." }` block in HCL and run `terraform plan -generate-config-out=generated.tf` to auto-generate HCL resource code, then run `terraform apply` to record the resource in state.',
+        hclOrCli: 'import {\n  to = aws_s3_bucket.existing\n  id = "my-legacy-prod-bucket"\n}\n# CLI: terraform plan -generate-config-out=imported.tf',
+        examTip: 'Unlike the legacy `terraform import` CLI command (which modified state immediately without generating HCL), `import` blocks preview during `plan`!'
+      },
+      {
+        id: 'tf004-7b-1',
+        domainId: 7,
+        objectiveCode: '7b',
+        front: 'Match the core `terraform state` inspection and manipulation CLI subcommands.',
+        back: '• `terraform state list`: lists all resource addresses tracked in state.\n• `terraform state show <addr>`: prints all attributes of one tracked resource.\n• `terraform state mv <src> <dst>`: renames/moves an item in state.\n• `terraform state rm <addr>`: stops managing a resource without destroying it.',
+        hclOrCli: 'terraform state list\nterraform state show aws_vpc.main\nterraform state rm aws_s3_bucket.unmanaged',
+        examTip: '`terraform show` (without `state`) prints human-readable output of the entire current state file or a saved binary plan file.'
+      },
+      {
+        id: 'tf004-7c-1',
+        domainId: 7,
+        objectiveCode: '7c',
+        front: 'Which environment variables enable verbose Terraform crash/provider debugging and write logs to a file?',
+        back: 'Set `TF_LOG` to `TRACE`, `DEBUG`, `INFO`, `WARN`, or `ERROR` (`TRACE` is the most verbose) and set `TF_LOG_PATH` to persist logs to disk.',
+        hclOrCli: 'export TF_LOG=TRACE\nexport TF_LOG_PATH="./terraform-debug.log"\nterraform apply',
+        examTip: 'You can also isolate core vs provider logs using `TF_LOG_CORE` and `TF_LOG_PROVIDER`.'
+      },
+
+      // DOMAIN 8: HCP Terraform (8a, 8b, 8c, 8d)
+      {
+        id: 'tf004-8a-1',
+        domainId: 8,
+        objectiveCode: '8a',
+        front: 'How do you connect a local Terraform configuration to HCP Terraform, and what execution modes exist?',
+        back: 'Configure a `cloud { organization = "..." workspaces { name = "..." } }` block inside `terraform {}` and authenticate via `terraform login`. Execution modes: Remote (runs on HCP runners), Local (runs on your CLI, state stored in HCP), and Agent (runs on self-hosted private agents).',
+        hclOrCli: 'terraform {\n  cloud {\n    organization = "acme-platform"\n    workspaces {\n      name = "networking-prod"\n    }\n  }\n}',
+        examTip: 'A configuration cannot define both a `cloud` block and a `backend` block at the same time.'
+      },
+      {
+        id: 'tf004-8b-1',
+        domainId: 8,
+        objectiveCode: '8b',
+        front: 'Which collaboration and governance features distinguish HCP Terraform / Enterprise from Community Edition?',
+        back: '• Policy as Code (Sentinel & OPA) enforced between `plan` and `apply`\n• Run Tasks (external third-party security/compliance webhooks)\n• Cost Estimation\n• Private Registry (with No-Code provisioning)\n• Team RBAC, SSO/SAML, Audit Logging, and Drift Detection / Continuous Validation.',
+        hclOrCli: '# HCP Terraform Run Pipeline:\nPlan -> Cost Estimation -> Policy Check (Sentinel/OPA) & Run Tasks -> Apply',
+        examTip: 'Expect multiple exam questions distinguishing Community Edition (CLI/open-source) from HCP Terraform / Enterprise governance features!'
+      },
+      {
+        id: 'tf004-8c-1',
+        domainId: 8,
+        objectiveCode: '8c',
+        front: 'How do HCP Terraform Projects and Workspaces organize infrastructure at scale?',
+        back: 'An Organization contains Projects, and each Project groups related Workspaces (e.g., `app-dev`, `app-prod`). Teams receive RBAC permissions at the Project or Workspace level, and Variable Sets share common variables across multiple workspaces.',
+        hclOrCli: '# Hierarchy: Organization -> Project -> Workspace -> Runs & State Versions',
+        examTip: 'Unlike CLI workspaces (which are just alternate state files in the same backend), HCP Terraform workspaces hold their own variables, VCS links, RBAC, and run history.'
+      },
+      {
+        id: 'tf004-8d-1',
+        domainId: 8,
+        objectiveCode: '8d',
+        front: 'What are the three run workflows supported by HCP Terraform?',
+        back: '1. VCS-Driven Workflow (Git pull requests trigger speculative plans; merges trigger runs)\n2. CLI-Driven Workflow (`terraform plan/apply` executed locally while streaming runs remotely in HCP)\n3. API-Driven Workflow (custom CI/CD pipelines push configuration versions via REST API).',
+        hclOrCli: '# VCS-driven: PR opened -> Speculative Plan -> PR merged -> Apply',
+        examTip: 'Speculative plans triggered by Pull Requests NEVER modify infrastructure or lock state.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE & SM-2 SPACED REPETITION ENGINE
+    // =========================================================================
+    const STORAGE_KEY = 'tf004_studio_state_v1';
+
+    let appState = {
+      cards: [],
+      progress: {},        // cardId -> { interval, repetition, easeFactor, dueDate, attempts, correct, starred }
+      streak: { count: 1, lastStudyDate: new Date().toISOString().slice(0, 10) },
+      matchBestMs: null,
+      activeView: 'overview',
+      domainScope: 'all',  // 'all' | 'weak' | 'due' | 'starred' | '1'..'8'
+    };
+
+    // Flashcards session state
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // Learn mode state
+    let learnQueue = [];
+    let learnIdx = 0;
+    let learnAnswered = false;
+    let learnSessionCorrect = 0;
+    let learnSessionWrong = 0;
+    let currentLearnOptions = [];
+
+    // Match mode state
+    let matchTiles = [];
+    let matchSelected = [];
+    let matchMatchedCount = 0;
+    let matchStartTime = null;
+    let matchTimerInterval = null;
+
+    // Exam simulator state
+    let examQuestions = [];
+    let examUserAnswers = {};
+    let examCurrentIdx = 0;
+    let examSecondsLeft = 0;
+    let examTimerInterval = null;
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function defaultCardProgress() {
+      return {
+        interval: 0,
+        repetition: 0,
+        easeFactor: 2.5,
+        dueDate: Date.now(),
+        attempts: 0,
+        correct: 0,
+        starred: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            cards: Array.isArray(parsed.cards) && parsed.cards.length ? parsed.cards : [...STARTER_CARDS]
+          };
+        } else {
+          appState.cards = [...STARTER_CARDS];
+        }
+      } catch (e) {
+        appState.cards = [...STARTER_CARDS];
+      }
+
+      // Ensure every card has a progress record
+      appState.cards.forEach(c => {
+        if (!appState.progress[c.id]) {
+          appState.progress[c.id] = defaultCardProgress();
+        }
+      });
+
+      updateStreakOnVisit();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('localStorage save warning:', e);
+      }
+    }
+
+    function updateStreakOnVisit() {
+      const today = todayISO();
+      const last = appState.streak?.lastStudyDate;
+      if (!last) {
+        appState.streak = { count: 1, lastStudyDate: today };
+        return;
+      }
+      if (last === today) return;
+
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      if (last === yesterday) {
+        appState.streak = { count: (appState.streak.count || 1) + 1, lastStudyDate: today };
+      } else {
+        appState.streak = { count: 1, lastStudyDate: today };
+      }
+    }
+
+    // SM-2 Algorithm (grade: 1=Again, 2=Hard, 3=Good, 4=Easy)
+    function computeSM2(prev, grade) {
+      let { interval, repetition, easeFactor } = prev;
+      const q = grade === 1 ? 1 : grade === 2 ? 3 : grade === 3 ? 4 : 5;
+
+      if (q < 3) {
+        repetition = 0;
+        interval = 0; // Due immediately / same session
+      } else {
+        if (repetition === 0) {
+          interval = grade === 2 ? 0.5 : grade === 4 ? 4 : 1;
+        } else if (repetition === 1) {
+          interval = grade === 2 ? 1.5 : grade === 4 ? 7 : 4;
+        } else {
+          const mult = grade === 2 ? 1.2 : grade === 4 ? easeFactor * 1.3 : easeFactor;
+          interval = Math.round(interval * mult * 10) / 10;
+        }
+        repetition += 1;
+      }
+
+      easeFactor = Math.max(1.3, easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
+      const dueDate = interval === 0 ? Date.now() + 60 * 1000 : Date.now() + interval * 86400000;
+
+      return { interval, repetition, easeFactor, dueDate };
+    }
+
+    function formatIntervalLabel(days) {
+      if (days <= 0) return '<1 min';
+      if (days < 1) return `${Math.round(days * 24)} hrs`;
+      if (days === 1) return '1 day';
+      return `${Math.round(days)} days`;
+    }
+
+    function recordCardReview(cardId, grade) {
+      const prev = appState.progress[cardId] || defaultCardProgress();
+      const updatedSM2 = computeSM2(prev, grade);
+      const isSuccess = grade >= 3;
+
+      appState.progress[cardId] = {
+        ...prev,
+        ...updatedSM2,
+        attempts: prev.attempts + 1,
+        correct: prev.correct + (isSuccess ? 1 : 0)
+      };
+
+      saveState();
+      updateGlobalBadges();
+    }
+
+    function isCardWeak(cardId) {
+      const p = appState.progress[cardId];
+      if (!p || p.attempts === 0) return false;
+      const acc = p.correct / p.attempts;
+      return acc < 0.7 || (p.repetition === 0 && p.attempts > 0);
+    }
+
+    function isCardMastered(cardId) {
+      const p = appState.progress[cardId];
+      if (!p) return false;
+      return p.repetition >= 2 && (p.attempts === 0 || p.correct / p.attempts >= 0.75);
+    }
+
+    function isCardDue(cardId) {
+      const p = appState.progress[cardId];
+      if (!p) return true;
+      return p.dueDate <= Date.now();
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'glass-elevated px-4 py-2.5 rounded-xl text-xs font-medium text-white border-[#1DB954]/40 shadow-xl flex items-center gap-2 transition-all duration-300';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#1ED760]"></span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & GLOBAL METRICS SYNC
+    // =========================================================================
+    function switchView(viewName) {
+      appState.activeView = viewName;
+      document.querySelectorAll('.study-view').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === viewName;
+        btn.classList.toggle('bg-[#1DB954]', active);
+        btn.classList.toggle('text-[#05160B]', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('shadow-md', active);
+        btn.classList.toggle('text-zinc-400', !active);
+        btn.classList.toggle('hover:text-white', !active);
+      });
+
+      if (viewName === 'overview') renderOverview();
+      if (viewName === 'flashcards') initFlashcardsSession();
+      if (viewName === 'learn') initLearnRound();
+      if (viewName === 'match') initMatchBoard();
+      if (viewName === 'exam') showExamSetup();
+    }
+
+    function updateGlobalBadges() {
+      const dueCount = appState.cards.filter(c => isCardDue(c.id)).length;
+      document.getElementById('navDueBadge').textContent = dueCount;
+      document.getElementById('headerStreakText').textContent = `${appState.streak.count || 1}d`;
+
+      const scopeMap = {
+        all: 'All 8 Domains',
+        due: 'Due SM-2 Queue',
+        weak: 'Weak Areas Drill',
+        starred: 'Starred Cards'
+      };
+      const label = scopeMap[appState.domainScope] || `Domain ${appState.domainScope}`;
+      document.getElementById('activeScopeText').textContent = label;
+    }
+
+    // =========================================================================
+    // 5. OVERVIEW, 8-DOMAIN WEAK-AREA HEATMAP & DECK EXPLORER
+    // =========================================================================
+    function renderOverview() {
+      updateGlobalBadges();
+
+      const total = appState.cards.length;
+      let due = 0;
+      let mastered = 0;
+      let learning = 0;
+      let weak = 0;
+      let totalAttempts = 0;
+      let totalCorrect = 0;
+
+      appState.cards.forEach(c => {
+        const p = appState.progress[c.id] || defaultCardProgress();
+        if (isCardDue(c.id)) due++;
+        if (isCardMastered(c.id)) mastered++;
+        else if (p.attempts > 0) learning++;
+        if (isCardWeak(c.id)) weak++;
+        totalAttempts += p.attempts;
+        totalCorrect += p.correct;
+      });
+
+      const accuracyPct = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+      const masteryPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+      const readiness = totalAttempts === 0 ? 0 : Math.min(100, Math.round(accuracyPct * 0.65 + masteryPct * 0.35));
+
+      document.getElementById('kpiReadiness').textContent = `${readiness}%`;
+      document.getElementById('kpiReadinessBar').style.width = `${readiness}%`;
+      document.getElementById('kpiReadinessLabel').textContent =
+        readiness >= 80 ? 'Exam Ready' : readiness >= 60 ? 'Building momentum' : totalAttempts > 0 ? 'Focus weak areas' : 'Start studying';
+
+      document.getElementById('kpiDueCount').textContent = due;
+      document.getElementById('kpiTotalCards').textContent = `${total} CARDS`;
+      document.getElementById('kpiMasteredCount').textContent = mastered;
+      document.getElementById('kpiLearningCount').textContent = learning;
+      document.getElementById('kpiWeakCount').textContent = weak;
+      document.getElementById('kpiMatchBest').textContent = appState.matchBestMs ? `${(appState.matchBestMs / 1000).toFixed(1)}s` : '--.-s';
+
+      renderDomainHeatmap();
+      renderDeckExplorer();
+    }
+
+    function renderDomainHeatmap() {
+      const grid = document.getElementById('domainHeatmapGrid');
+      grid.innerHTML = DOMAINS_004.map(domain => {
+        const dCards = appState.cards.filter(c => c.domainId === domain.id);
+        let dAttempts = 0;
+        let dCorrect = 0;
+        let dMastered = 0;
+
+        dCards.forEach(c => {
+          const p = appState.progress[c.id] || defaultCardProgress();
+          dAttempts += p.attempts;
+          dCorrect += p.correct;
+          if (isCardMastered(c.id)) dMastered++;
+        });
+
+        const acc = dAttempts > 0 ? Math.round((dCorrect / dAttempts) * 100) : null;
+        let barColor = 'bg-zinc-700';
+        let badgeHtml = `<span class="text-[11px] font-mono text-zinc-500">UNTESTED</span>`;
+        let barWidth = dCards.length ? Math.round((dMastered / dCards.length) * 100) : 0;
+
+        if (acc !== null) {
+          barWidth = Math.max(12, acc);
+          if (acc < 60) {
+            barColor = 'bg-rose-500';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/15 text-rose-300 border border-rose-500/30">WEAK • ${acc}%</span>`;
+          } else if (acc < 80) {
+            barColor = 'bg-amber-400';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">REVIEW • ${acc}%</span>`;
+          } else {
+            barColor = 'bg-[#1ED760]';
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#1DB954]/15 text-[#1ED760] border border-[#1DB954]/30">STRONG • ${acc}%</span>`;
+          }
+        }
+
+        // Sub-objective micro pills (1a, 1b...)
+        const subPills = domain.objectives.map(obj => {
+          const objCards = dCards.filter(c => c.objectiveCode === obj.code);
+          let oAtt = 0, oCor = 0;
+          objCards.forEach(c => {
+            const p = appState.progress[c.id];
+            if (p) { oAtt += p.attempts; oCor += p.correct; }
+          });
+          let pillStyle = 'bg-white/[0.04] text-zinc-400 border-white/[0.07]';
+          if (oAtt > 0) {
+            const oAcc = (oCor / oAtt) * 100;
+            if (oAcc < 60) pillStyle = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+            else if (oAcc < 80) pillStyle = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+            else pillStyle = 'bg-[#1DB954]/20 text-[#1ED760] border-[#1DB954]/40';
+          }
+          return `<span title="${escapeHtml(obj.code + ': ' + obj.text)}" class="px-1.5 py-0.5 rounded text-[10px] font-mono border ${pillStyle}">${obj.code}</span>`;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl bg-black/40 border border-white/[0.07] hover:border-white/[0.15] p-4 transition flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">${escapeHtml(domain.shortTitle)}</h3>
+                <p class="text-[11px] text-zinc-400 mt-0.5">${dCards.length} cards • ${dMastered} mastered</p>
+              </div>
+              ${badgeHtml}
+            </div>
+
+            <div class="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
+              <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${barWidth}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <div class="flex flex-wrap gap-1">${subPills}</div>
+              <button
+                type="button"
+                onclick="launchDomainStudy(${domain.id})"
+                class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/[0.06] hover:bg-[#1DB954]/20 hover:text-[#1ED760] text-zinc-300 transition"
+              >
+                Study →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function launchDomainStudy(domainId) {
+      appState.domainScope = String(domainId);
+      document.getElementById('fcDomainSelect').value = String(domainId);
+      switchView('flashcards');
+    }
+
+    function renderDeckExplorer() {
+      const query = (document.getElementById('deckSearchInput').value || '').toLowerCase().trim();
+      const filter = document.getElementById('deckFilterSelect').value;
+
+      const filtered = appState.cards.filter(c => {
+        const p = appState.progress[c.id] || defaultCardProgress();
+        if (filter === 'due' && !isCardDue(c.id)) return false;
+        if (filter === 'weak' && !isCardWeak(c.id)) return false;
+        if (filter === 'starred' && !p.starred) return false;
+        if (/^[1-8]$/.test(filter) && c.domainId !== Number(filter)) return false;
+
+        if (query) {
+          const blob = `${c.objectiveCode} ${c.front} ${c.back} ${c.hclOrCli || ''} ${c.examTip || ''}`.toLowerCase();
+          return blob.includes(query);
+        }
+        return true;
+      });
+
+      const container = document.getElementById('deckListContainer');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-zinc-500">No Terraform 004 cards match your current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const p = appState.progress[c.id] || defaultCardProgress();
+        const statusBadge = isCardMastered(c.id)
+          ? `<span class="text-[10px] font-mono text-[#1ED760]">MASTERED</span>`
+          : isCardWeak(c.id)
+          ? `<span class="text-[10px] font-mono text-amber-400">WEAK</span>`
+          : `<span class="text-[10px] font-mono text-zinc-500">DUE</span>`;
+
+        return `
+          <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 max-w-3xl">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-[#1DB954]/15 text-[#1ED760]">${escapeHtml(c.objectiveCode)}</span>
+                ${statusBadge}
+                ${p.starred ? '<span class="text-xs text-amber-400">★</span>' : ''}
+              </div>
+              <div class="text-xs sm:text-sm font-medium text-zinc-100">${escapeHtml(c.front)}</div>
+              <div class="text-xs text-zinc-400 line-clamp-2">${escapeHtml(c.back)}</div>
+            </div>
+            <button
+              type="button"
+              onclick="jumpToFlashcard('${c.id}')"
+              class="self-start sm:self-center shrink-0 px-3 py-1.5 rounded-xl glass-pill text-xs text-zinc-300 hover:text-[#1ED760]"
+            >
+              Flip Card →
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function jumpToFlashcard(cardId) {
+      appState.domainScope = 'all';
+      document.getElementById('fcDomainSelect').value = 'all';
+      switchView('flashcards');
+      const foundIdx = fcDeck.findIndex(c => c.id === cardId);
+      if (foundIdx >= 0) {
+        fcIndex = foundIdx;
+        fcFlipped = false;
+        renderCurrentFlashcard();
+      }
+    }
+
+    // =========================================================================
+    // 6. 3D FLIP FLASHCARDS + SM-2 SPACED REPETITION
+    // =========================================================================
+    function getFilteredDeck(scope) {
+      let list = [...appState.cards];
+      if (scope === 'due') {
+        const dueList = list.filter(c => isCardDue(c.id));
+        list = dueList.length ? dueList : list;
+      } else if (scope === 'weak') {
+        const weakList = list.filter(c => isCardWeak(c.id));
+        list = weakList.length ? weakList : list;
+      } else if (scope === 'starred') {
+        const starList = list.filter(c => appState.progress[c.id]?.starred);
+        list = starList.length ? starList : list;
+      } else if (/^[1-8]$/.test(scope)) {
+        list = list.filter(c => c.domainId === Number(scope));
+      }
+      return list.length ? list : [...appState.cards];
+    }
+
+    function initFlashcardsSession() {
+      const scope = document.getElementById('fcDomainSelect').value || appState.domainScope || 'all';
+      appState.domainScope = scope;
+      updateGlobalBadges();
+
+      fcDeck = getFilteredDeck(scope);
+      fcIndex = 0;
+      fcFlipped = false;
+      renderCurrentFlashcard();
+    }
+
+    function renderCurrentFlashcard() {
+      if (!fcDeck.length) return;
+      if (fcIndex >= fcDeck.length) fcIndex = 0;
+      if (fcIndex < 0) fcIndex = fcDeck.length - 1;
+
+      const card = fcDeck[fcIndex];
+      const prog = appState.progress[card.id] || defaultCardProgress();
+      const domainMeta = DOMAINS_004.find(d => d.id === card.domainId);
+      const objMeta = domainMeta?.objectives.find(o => o.code === card.objectiveCode);
+
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.toggle('is-flipped', fcFlipped);
+
+      document.getElementById('fcCounterText').textContent = `${fcIndex + 1} / ${fcDeck.length}`;
+      document.getElementById('fcProgressBar').style.width = `${Math.round(((fcIndex + 1) / fcDeck.length) * 100)}%`;
+
+      document.getElementById('fcFrontDomainBadge').textContent = domainMeta ? domainMeta.shortTitle : `Domain ${card.domainId}`;
+      document.getElementById('fcFrontObjBadge').textContent = card.objectiveCode;
+      document.getElementById('fcBackObjLabel').textContent = objMeta ? `${card.objectiveCode} • ${objMeta.text}` : `Objective ${card.objectiveCode}`;
+
+      const masteryEl = document.getElementById('fcFrontMasteryPill');
+      if (isCardMastered(card.id)) {
+        masteryEl.textContent = 'MASTERED';
+        masteryEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#1DB954]/20 text-[#1ED760]';
+      } else if (isCardWeak(card.id)) {
+        masteryEl.textContent = 'WEAK';
+        masteryEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/20 text-amber-300';
+      } else if (prog.attempts > 0) {
+        masteryEl.textContent = 'LEARNING';
+        masteryEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-sky-500/20 text-sky-300';
+      } else {
+        masteryEl.textContent = 'NEW';
+        masteryEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-mono bg-zinc-800 text-zinc-400';
+      }
+
+      // Star icon state
+      const starSvg = document.getElementById('starIcon');
+      if (prog.starred) {
+        starSvg.setAttribute('fill', '#FBBF24');
+        starSvg.setAttribute('stroke', '#FBBF24');
+      } else {
+        starSvg.setAttribute('fill', 'none');
+        starSvg.setAttribute('stroke', 'currentColor');
+      }
+
+      document.getElementById('fcFrontQuestion').textContent = card.front;
+      document.getElementById('fcBackAnswer').textContent = card.back;
+      document.getElementById('fcAccuracyMini').textContent = `${prog.correct}/${prog.attempts} correct`;
+
+      const codeWrap = document.getElementById('fcCodeWrapper');
+      if (card.hclOrCli && card.hclOrCli.trim()) {
+        codeWrap.classList.remove('hidden');
+        document.getElementById('fcBackCode').textContent = card.hclOrCli;
+      } else {
+        codeWrap.classList.add('hidden');
+      }
+
+      const tipWrap = document.getElementById('fcExamTipWrapper');
+      if (card.examTip && card.examTip.trim()) {
+        tipWrap.classList.remove('hidden');
+        document.getElementById('fcExamTip').textContent = card.examTip;
+      } else {
+        tipWrap.classList.add('hidden');
+      }
+
+      // Preview SM-2 intervals on rating buttons
+      [1, 2, 3, 4].forEach(g => {
+        const preview = computeSM2(prog, g);
+        document.getElementById(`sm2Hint${g}`).textContent = formatIntervalLabel(preview.interval);
+      });
+    }
+
+    function flipFlashcard() {
+      fcFlipped = !fcFlipped;
+      document.getElementById('flashcardInner').classList.toggle('is-flipped', fcFlipped);
+    }
+
+    function handleSM2Rating(grade) {
+      if (!fcDeck.length) return;
+      const card = fcDeck[fcIndex];
+      recordCardReview(card.id, grade);
+
+      const labels = { 1: 'Again (<1m)', 2: 'Hard', 3: 'Good', 4: 'Easy' };
+      showToast(`Rated ${labels[grade]} • Next review updated`);
+
+      fcFlipped = false;
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      renderCurrentFlashcard();
+    }
+
+    // =========================================================================
+    // 7. ADAPTIVE LEARN MODE (MULTIPLE CHOICE + SM-2 INTEGRATION)
+    // =========================================================================
+    function initLearnRound() {
+      const pool = getFilteredDeck(appState.domainScope);
+      // Prioritize due & weak cards first
+      const sorted = [...pool].sort((a, b) => {
+        const scoreA = (isCardWeak(a.id) ? 2 : 0) + (isCardDue(a.id) ? 1 : 0);
+        const scoreB = (isCardWeak(b.id) ? 2 : 0) + (isCardDue(b.id) ? 1 : 0);
+        return scoreB - scoreA || (Math.random() - 0.5);
+      });
+
+      learnQueue = sorted.slice(0, Math.min(10, sorted.length));
+      learnIdx = 0;
+      learnSessionCorrect = 0;
+      learnSessionWrong = 0;
+      document.getElementById('learnSessionCorrect').textContent = '0';
+      document.getElementById('learnSessionWrong').textContent = '0';
+      renderLearnQuestion();
+    }
+
+    function buildDistractors(targetCard) {
+      const sameDomain = appState.cards.filter(c => c.id !== targetCard.id && c.domainId === targetCard.domainId);
+      const otherCards = appState.cards.filter(c => c.id !== targetCard.id && c.domainId !== targetCard.domainId);
+      const shuffledSame = [...sameDomain].sort(() => Math.random() - 0.5);
+      const shuffledOther = [...otherCards].sort(() => Math.random() - 0.5);
+
+      const distractors = [...shuffledSame, ...shuffledOther].slice(0, 3).map(c => c.back);
+      const options = [
+        { text: targetCard.back, isCorrect: true },
+        ...distractors.map(t => ({ text: t, isCorrect: false }))
+      ];
+      return options.sort(() => Math.random() - 0.5);
+    }
+
+    function renderLearnQuestion() {
+      if (!learnQueue.length) return;
+      if (learnIdx >= learnQueue.length) {
+        showToast(`Learn round complete! ${learnSessionCorrect}/${learnQueue.length} correct.`);
+        initLearnRound();
+        return;
+      }
+
+      learnAnswered = false;
+      const card = learnQueue[learnIdx];
+      const domainMeta = DOMAINS_004.find(d => d.id === card.domainId);
+
+      document.getElementById('learnRoundProgress').textContent = `Question ${learnIdx + 1} of ${learnQueue.length}`;
+      document.getElementById('learnObjBadge').textContent = `${domainMeta ? domainMeta.shortTitle : 'Domain ' + card.domainId} • ${card.objectiveCode}`;
+      document.getElementById('learnPromptText').textContent = card.front;
+      document.getElementById('learnFeedbackBox').classList.add('hidden');
+
+      currentLearnOptions = buildDistractors(card);
+      const grid = document.getElementById('learnOptionsGrid');
+      grid.innerHTML = currentLearnOptions.map((opt, idx) => `
+        <button
+          type="button"
+          data-learn-opt="${idx}"
+          class="learn-opt-btn w-full text-left p-4 rounded-2xl glass-panel hover:border-white/[0.2] transition flex items-start gap-3"
+        >
+          <span class="w-6 h-6 rounded-lg bg-white/[0.07] font-mono text-xs flex items-center justify-center text-zinc-300 shrink-0 mt-0.5">
+            ${idx + 1}
+          </span>
+          <span class="text-xs sm:text-sm text-zinc-200 leading-relaxed">${escapeHtml(opt.text)}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.learn-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectLearnOption(Number(btn.getAttribute('data-learn-opt')));
+        });
+      });
+    }
+
+    function selectLearnOption(optIdx) {
+      if (learnAnswered) return;
+      learnAnswered = true;
+
+      const card = learnQueue[learnIdx];
+      const chosen = currentLearnOptions[optIdx];
+      const isCorrect = Boolean(chosen?.isCorrect);
+
+      document.querySelectorAll('.learn-opt-btn').forEach((btn, idx) => {
+        const opt = currentLearnOptions[idx];
+        btn.disabled = true;
+        if (opt.isCorrect) {
+          btn.classList.add('border-[#1ED760]', 'bg-[#1DB954]/15');
+        } else if (idx === optIdx && !opt.isCorrect) {
+          btn.classList.add('border-rose-500', 'bg-rose-500/15');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      if (isCorrect) {
+        learnSessionCorrect++;
+        document.getElementById('learnSessionCorrect').textContent = learnSessionCorrect;
+        recordCardReview(card.id, 3);
+      } else {
+        learnSessionWrong++;
+        document.getElementById('learnSessionWrong').textContent = learnSessionWrong;
+        recordCardReview(card.id, 1);
+      }
+
+      const fbBox = document.getElementById('learnFeedbackBox');
+      const fbTitle = document.getElementById('learnFeedbackTitle');
+      fbBox.classList.remove('hidden', 'border-[#1ED760]/40', 'bg-[#1DB954]/10', 'border-rose-500/40', 'bg-rose-500/10');
+
+      if (isCorrect) {
+        fbBox.classList.add('border-[#1ED760]/40', 'bg-[#1DB954]/10');
+        fbTitle.textContent = '✓ Spot on! Scheduled via SM-2.';
+        fbTitle.className = 'text-sm font-semibold text-[#1ED760]';
+      } else {
+        fbBox.classList.add('border-rose-500/40', 'bg-rose-500/10');
+        fbTitle.textContent = '✕ Missed — Added to Weak-Area Queue';
+        fbTitle.className = 'text-sm font-semibold text-rose-300';
+      }
+
+      document.getElementById('learnFeedbackDetail').textContent = card.examTip || card.back;
+      const fbCode = document.getElementById('learnFeedbackCode');
+      if (card.hclOrCli) {
+        fbCode.classList.remove('hidden');
+        fbCode.textContent = card.hclOrCli;
+      } else {
+        fbCode.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. SPEED MATCH PAIRS (12-TILE TIMED GRID)
+    // =========================================================================
+    function initMatchBoard() {
+      clearInterval(matchTimerInterval);
+      document.getElementById('matchVictoryBanner').classList.add('hidden');
+      document.getElementById('matchBoardGrid').classList.remove('hidden');
+      document.getElementById('matchBestDisplay').textContent = appState.matchBestMs
+        ? `${(appState.matchBestMs / 1000).toFixed(1)}s`
+        : '--.-s';
+
+      const pool = getFilteredDeck(appState.domainScope);
+      const chosenCards = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+
+      matchTiles = [];
+      chosenCards.forEach(c => {
+        matchTiles.push({
+          uid: `${c.id}-front`,
+          pairId: c.id,
+          kind: 'PROMPT',
+          badge: c.objectiveCode,
+          text: c.front
+        });
+        matchTiles.push({
+          uid: `${c.id}-back`,
+          pairId: c.id,
+          kind: 'ANSWER',
+          badge: c.objectiveCode,
+          text: c.back
+        });
+      });
+
+      matchTiles.sort(() => Math.random() - 0.5);
+      matchSelected = [];
+      matchMatchedCount = 0;
+
+      const grid = document.getElementById('matchBoardGrid');
+      grid.innerHTML = matchTiles.map((tile, idx) => `
+        <button
+          type="button"
+          data-tile-idx="${idx}"
+          class="match-tile glass-panel rounded-2xl p-4 min-h-[130px] text-left flex flex-col justify-between gap-2 cursor-pointer"
+        >
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[10px] font-mono uppercase tracking-wider ${tile.kind === 'PROMPT' ? 'text-[#1ED760]' : 'text-zinc-500'}">
+              ${tile.kind === 'PROMPT' ? 'TERM / SCENARIO' : 'DEFINITION'}
+            </span>
+            <span class="text-[10px] font-mono text-zinc-500">${escapeHtml(tile.badge)}</span>
+          </div>
+          <p class="text-xs sm:text-[13px] text-zinc-100 leading-snug line-clamp-5">${escapeHtml(tile.text)}</p>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.match-tile').forEach(btn => {
+        btn.addEventListener('click', () => handleMatchTileClick(Number(btn.getAttribute('data-tile-idx'))));
+      });
+
+      matchStartTime = performance.now();
+      matchTimerInterval = setInterval(() => {
+        const elapsed = ((performance.now() - matchStartTime) / 1000).toFixed(1);
+        document.getElementById('matchTimerDisplay').textContent = `${elapsed}s`;
+      }, 100);
+    }
+
+    function handleMatchTileClick(idx) {
+      const tile = matchTiles[idx];
+      const tileEl = document.querySelector(`[data-tile-idx="${idx}"]`);
+      if (!tile || !tileEl || tileEl.classList.contains('matched')) return;
+
+      // Deselect if clicked twice
+      if (matchSelected.length === 1 && matchSelected[0].idx === idx) {
+        tileEl.classList.remove('selected');
+        matchSelected = [];
+        return;
+      }
+
+      if (matchSelected.length >= 2) return;
+
+      tileEl.classList.add('selected');
+      matchSelected.push({ idx, tile, el: tileEl });
+
+      if (matchSelected.length === 2) {
+        const [first, second] = matchSelected;
+        if (first.tile.pairId === second.tile.pairId && first.idx !== second.idx) {
+          // Match!
+          setTimeout(() => {
+            first.el.classList.remove('selected');
+            second.el.classList.remove('selected');
+            first.el.classList.add('matched');
+            second.el.classList.add('matched');
+            matchSelected = [];
+            matchMatchedCount++;
+
+            if (matchMatchedCount === 6) {
+              finishMatchBoard();
+            }
+          }, 180);
+        } else {
+          // Mismatch shake
+          first.el.classList.add('wrong');
+          second.el.classList.add('wrong');
+          setTimeout(() => {
+            first.el.classList.remove('selected', 'wrong');
+            second.el.classList.remove('selected', 'wrong');
+            matchSelected = [];
+          }, 380);
+        }
+      }
+    }
+
+    function finishMatchBoard() {
+      clearInterval(matchTimerInterval);
+      const elapsedMs = Math.round(performance.now() - matchStartTime);
+      const formatted = `${(elapsedMs / 1000).toFixed(1)}s`;
+
+      document.getElementById('matchTimerDisplay').textContent = formatted;
+      document.getElementById('matchFinalTime').textContent = formatted;
+
+      const isRecord = !appState.matchBestMs || elapsedMs < appState.matchBestMs;
+      if (isRecord) {
+        appState.matchBestMs = elapsedMs;
+        saveState();
+        document.getElementById('matchBestDisplay').textContent = formatted;
+        document.getElementById('matchNewRecordTag').classList.remove('hidden');
+      } else {
+        document.getElementById('matchNewRecordTag').classList.add('hidden');
+      }
+
+      setTimeout(() => {
+        document.getElementById('matchBoardGrid').classList.add('hidden');
+        document.getElementById('matchVictoryBanner').classList.remove('hidden');
+      }, 300);
+    }
+
+    // =========================================================================
+    // 9. TIMED 004 EXAM SIMULATOR
+    // =========================================================================
+    function showExamSetup() {
+      clearInterval(examTimerInterval);
+      document.getElementById('examSetupScreen').classList.remove('hidden');
+      document.getElementById('examActiveScreen').classList.add('hidden');
+      document.getElementById('examResultsScreen').classList.add('hidden');
+    }
+
+    function startMockExam(questionCount) {
+      const pool = [...appState.cards].sort(() => Math.random() - 0.5);
+      const selected = pool.slice(0, Math.min(questionCount, pool.length));
+
+      examQuestions = selected.map(card => ({
+        card,
+        options: buildDistractors(card)
+      }));
+      examUserAnswers = {};
+      examCurrentIdx = 0;
+      examSecondsLeft = questionCount === 15 ? 15 * 60 : questionCount === 30 ? 30 * 60 : 55 * 60;
+
+      document.getElementById('examSetupScreen').classList.add('hidden');
+      document.getElementById('examResultsScreen').classList.add('hidden');
+      document.getElementById('examActiveScreen').classList.remove('hidden');
+
+      updateExamClock();
+      clearInterval(examTimerInterval);
+      examTimerInterval = setInterval(() => {
+        examSecondsLeft--;
+        updateExamClock();
+        if (examSecondsLeft <= 0) {
+          gradeMockExam();
+        }
+      }, 1000);
+
+      renderExamQuestion();
+    }
+
+    function updateExamClock() {
+      const mins = Math.floor(Math.max(0, examSecondsLeft) / 60);
+      const secs = Math.max(0, examSecondsLeft) % 60;
+      document.getElementById('examClockDisplay').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function renderExamQuestion() {
+      const item = examQuestions[examCurrentIdx];
+      if (!item) return;
+
+      const domainMeta = DOMAINS_004.find(d => d.id === item.card.domainId);
+      document.getElementById('examQCounter').textContent = `Question ${examCurrentIdx + 1} / ${examQuestions.length}`;
+      document.getElementById('examDomainPill').textContent = `${domainMeta ? domainMeta.shortTitle : 'Domain ' + item.card.domainId} (${item.card.objectiveCode})`;
+      document.getElementById('examQuestionText').textContent = item.card.front;
+
+      const chosenIdx = examUserAnswers[examCurrentIdx];
+      const list = document.getElementById('examChoicesList');
+      list.innerHTML = item.options.map((opt, idx) => {
+        const isSelected = chosenIdx === idx;
+        return `
+          <button
+            type="button"
+            onclick="selectExamChoice(${idx})"
+            class="w-full text-left p-4 rounded-2xl border transition flex items-start gap-3 ${
+              isSelected
+                ? 'border-[#1ED760] bg-[#1DB954]/15 text-white'
+                : 'glass-panel border-white/[0.08] text-zinc-200 hover:border-white/[0.2]'
+            }"
+          >
+            <span class="w-6 h-6 rounded-lg font-mono text-xs flex items-center justify-center shrink-0 mt-0.5 ${
+              isSelected ? 'bg-[#1ED760] text-black font-bold' : 'bg-white/[0.07] text-zinc-300'
+            }">${String.fromCharCode(65 + idx)}</span>
+            <span class="text-xs sm:text-sm leading-relaxed">${escapeHtml(opt.text)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btnExamNext').textContent =
+        examCurrentIdx === examQuestions.length - 1 ? 'Submit Exam ✓' : 'Next Question →';
+    }
+
+    function selectExamChoice(idx) {
+      examUserAnswers[examCurrentIdx] = idx;
+      renderExamQuestion();
+    }
+
+    function gradeMockExam() {
+      clearInterval(examTimerInterval);
+      document.getElementById('examActiveScreen').classList.add('hidden');
+      document.getElementById('examResultsScreen').classList.remove('hidden');
+
+      let correctTotal = 0;
+      const domainStats = {};
+      DOMAINS_004.forEach(d => { domainStats[d.id] = { total: 0, correct: 0, title: d.shortTitle }; });
+
+      const reviewHtml = examQuestions.map((item, qIdx) => {
+        const chosenIdx = examUserAnswers[qIdx];
+        const chosenOpt = chosenIdx !== undefined ? item.options[chosenIdx] : null;
+        const correctOpt = item.options.find(o => o.isCorrect);
+        const passed = Boolean(chosenOpt?.isCorrect);
+
+        domainStats[item.card.domainId].total++;
+        if (passed) {
+          correctTotal++;
+          domainStats[item.card.domainId].correct++;
+          recordCardReview(item.card.id, 3);
+        } else {
+          recordCardReview(item.card.id, 1);
+        }
+
+        return `
+          <div class="rounded-2xl p-4 border ${passed ? 'border-[#1DB954]/30 bg-[#1DB954]/5' : 'border-rose-500/30 bg-rose-500/5'} space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="${passed ? 'text-[#1ED760]' : 'text-rose-400'} font-semibold">
+                ${passed ? '✓ CORRECT' : '✕ MISSED'} • Objective ${escapeHtml(item.card.objectiveCode)}
+              </span>
+              <span class="text-zinc-500">Q${qIdx + 1}</span>
+            </div>
+            <div class="text-xs sm:text-sm font-medium text-white">${escapeHtml(item.card.front)}</div>
+            ${!passed ? `<div class="text-xs text-rose-300">Your answer: ${escapeHtml(chosenOpt ? chosenOpt.text : 'Unanswered')}</div>` : ''}
+            <div class="text-xs text-emerald-300">Correct: ${escapeHtml(correctOpt.text)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = Math.round((correctTotal / examQuestions.length) * 100);
+      const badge = document.getElementById('examPassBadge');
+      if (pct >= 70) {
+        badge.textContent = 'PASSED (≥70% BENCHMARK)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-[#1DB954]/20 text-[#1ED760]';
+      } else {
+        badge.textContent = 'NEEDS REVIEW (<70% BENCHMARK)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-500/20 text-rose-300';
+      }
+
+      document.getElementById('examFinalScorePct').textContent = `${pct}%`;
+      document.getElementById('examFinalScoreRaw').textContent = `${correctTotal} of ${examQuestions.length} questions answered correctly`;
+
+      document.getElementById('examDomainBreakdown').innerHTML = Object.values(domainStats)
+        .filter(d => d.total > 0)
+        .map(d => {
+          const dPct = Math.round((d.correct / d.total) * 100);
+          return `
+            <div class="rounded-xl bg-black/40 border border-white/[0.07] p-3 flex items-center justify-between">
+              <span class="text-xs text-zinc-300">${escapeHtml(d.title)}</span>
+              <span class="font-mono text-xs font-semibold ${dPct >= 70 ? 'text-[#1ED760]' : 'text-amber-400'}">${d.correct}/${d.total} (${dPct}%)</span>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('examReviewList').innerHTML = reviewHtml;
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateGlobalBadges();
+      switchView('overview');
+
+      // Navigation tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav')));
+      });
+
+      // Scope reset pill
+      document.getElementById('activeScopePill').addEventListener('click', () => {
+        appState.domainScope = 'all';
+        document.getElementById('fcDomainSelect').value = 'all';
+        updateGlobalBadges();
+        if (appState.activeView === 'flashcards') initFlashcardsSession();
+        showToast('Scope reset to all 8 Terraform 004 domains');
+      });
+
+      // Overview Quick Actions
+      document.getElementById('btnQuickReviewDue').addEventListener('click', () => {
+        appState.domainScope = 'due';
+        document.getElementById('fcDomainSelect').value = 'due';
+        switchView('flashcards');
+      });
+
+      document.getElementById('btnDrillWeakAreas').addEventListener('click', () => {
+        appState.domainScope = 'weak';
+        document.getElementById('fcDomainSelect').value = 'weak';
+        switchView('flashcards');
+        showToast('Loaded weak & due cards for targeted drill');
+      });
+
+      // Deck Explorer Search & Filter
+      document.getElementById('deckSearchInput').addEventListener('input', renderDeckExplorer);
+      document.getElementById('deckFilterSelect').addEventListener('change', renderDeckExplorer);
+
+      // Flashcards Controls
+      document.getElementById('flashcardInner').addEventListener('click', (e) => {
+        if (e.target.closest('#btnStarCard')) return;
+        flipFlashcard();
+      });
+      document.getElementById('btnFlipAction').addEventListener('click', flipFlashcard);
+      document.getElementById('btnPrevCard').addEventListener('click', () => {
+        fcFlipped = false;
+        fcIndex--;
+        renderCurrentFlashcard();
+      });
+      document.getElementById('btnNextCard').addEventListener('click', () => {
+        fcFlipped = false;
+        fcIndex++;
+        renderCurrentFlashcard();
+      });
+
+      document.getElementById('fcDomainSelect').addEventListener('change', initFlashcardsSession);
+
+      document.getElementById('btnShuffleCards').addEventListener('click', () => {
+        fcDeck.sort(() => Math.random() - 0.5);
+        fcIndex = 0;
+        fcFlipped = false;
+        renderCurrentFlashcard();
+        showToast('Deck shuffled');
+      });
+
+      document.getElementById('btnSpeakCard').addEventListener('click', () => {
+        if (!('speechSynthesis' in window) || !fcDeck.length) return;
+        window.speechSynthesis.cancel();
+        const card = fcDeck[fcIndex];
+        const utter = new SpeechSynthesisUtterance(fcFlipped ? card.back : card.front);
+        utter.rate = 1.02;
+        window.speechSynthesis.speak(utter);
+      });
+
+      document.getElementById('btnStarCard').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = fcDeck[fcIndex];
+        if (!card) return;
+        const prog = appState.progress[card.id] || defaultCardProgress();
+        prog.starred = !prog.starred;
+        appState.progress[card.id] = prog;
+        saveState();
+        renderCurrentFlashcard();
+        showToast(prog.starred ? 'Card bookmarked' : 'Bookmark removed');
+      });
+
+      document.querySelectorAll('.sm2-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleSM2Rating(Number(btn.getAttribute('data-sm2-grade'))));
+      });
+
+      // Learn Controls
+      document.getElementById('btnNewLearnRound').addEventListener('click', initLearnRound);
+      document.getElementById('btnLearnNext').addEventListener('click', () => {
+        learnIdx++;
+        renderLearnQuestion();
+      });
+
+      // Match Controls
+      document.getElementById('btnRestartMatch').addEventListener('click', initMatchBoard);
+      document.getElementById('btnPlayMatchAgain').addEventListener('click', initMatchBoard);
+
+      // Exam Simulator Controls
+      document.querySelectorAll('.exam-start-btn').forEach(btn => {
+        btn.addEventListener('click', () => startMockExam(Number(btn.getAttribute('data-exam-len'))));
+      });
+      document.getElementById('btnExamPrev').addEventListener('click', () => {
+        if (examCurrentIdx > 0) {
+          examCurrentIdx--;
+          renderExamQuestion();
+        }
+      });
+      document.getElementById('btnExamNext').addEventListener('click', () => {
+        if (examCurrentIdx < examQuestions.length - 1) {
+          examCurrentIdx++;
+          renderExamQuestion();
+        } else {
+          gradeMockExam();
+        }
+      });
+      document.getElementById('btnSubmitExamNow').addEventListener('click', gradeMockExam);
+      document.getElementById('btnRetakeExam').addEventListener('click', showExamSetup);
+      document.getElementById('btnDrillMissedExam').addEventListener('click', () => {
+        appState.domainScope = 'weak';
+        document.getElementById('fcDomainSelect').value = 'weak';
+        switchView('flashcards');
+      });
+
+      // Custom Card Modal
+      const modal = document.getElementById('addCardModal');
+      document.getElementById('btnOpenAddCardModal').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      const closeModal = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      };
+      document.getElementById('btnCloseAddModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelAddModal').addEventListener('click', closeModal);
+
+      document.getElementById('addCardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const domainId = Number(document.getElementById('newCardDomain').value);
+        const objectiveCode = document.getElementById('newCardObj').value.trim() || `${domainId}a`;
+        const front = document.getElementById('newCardFront').value.trim();
+        const back = document.getElementById('newCardBack').value.trim();
+        const hclOrCli = document.getElementById('newCardCode').value.trim();
+        const examTip = document.getElementById('newCardTip').value.trim();
+
+        const newCard = {
+          id: `custom-${Date.now()}`,
+          domainId,
+          objectiveCode,
+          front,
+          back,
+          hclOrCli,
+          examTip
+        };
+
+        appState.cards.unshift(newCard);
+        appState.progress[newCard.id] = defaultCardProgress();
+        saveState();
+        closeModal();
+        e.target.reset();
+        renderOverview();
+        showToast(`Added custom card under objective ${objectiveCode}`);
+      });
+
+      // Export / Import / Reset State
+      document.getElementById('btnExportState').addEventListener('click', () => {
+        const payload = {
+          schema: 'tf004-studio-v1.12',
+          exportedAt: new Date().toISOString(),
+          ...appState
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `tf004-studio-state-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Exported tf004-studio-state JSON');
+      });
+
+      document.getElementById('inputImportState').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (imported.progress && Array.isArray(imported.cards)) {
+              appState.cards = imported.cards;
+              appState.progress = imported.progress;
+              if (imported.streak) appState.streak = imported.streak;
+              if (imported.matchBestMs) appState.matchBestMs = imported.matchBestMs;
+              saveState();
+              renderOverview();
+              showToast('Imported study state successfully');
+            }
+          } catch (err) {
+            showToast('Invalid JSON state file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        appState.progress = {};
+        appState.cards.forEach(c => { appState.progress[c.id] = defaultCardProgress(); });
+        appState.matchBestMs = null;
+        saveState();
+        renderOverview();
+        showToast('All SM-2 & mastery stats reset');
+      });
+
+      // Global Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+        if (appState.activeView === 'flashcards') {
+          if (e.code === 'Space') {
+            e.preventDefault();
+            flipFlashcard();
+          } else if (e.key === 'ArrowRight') {
+            fcFlipped = false;
+            fcIndex++;
+            renderCurrentFlashcard();
+          } else if (e.key === 'ArrowLeft') {
+            fcFlipped = false;
+            fcIndex--;
+            renderCurrentFlashcard();
+          } else if (['1', '2', '3', '4'].includes(e.key)) {
+            handleSM2Rating(Number(e.key));
+          } else if (e.key.toLowerCase() === 'm') {
+            document.getElementById('btnStarCard').click();
+          }
+        } else if (appState.activeView === 'learn') {
+          if (['1', '2', '3', '4'].includes(e.key)) {
+            if (!learnAnswered) {
+              selectLearnOption(Number(e.key) - 1);
+            } else {
+              learnIdx++;
+              renderLearnQuestion();
+            }
+          } else if (e.code === 'Enter' && learnAnswered) {
+            learnIdx++;
+            renderLearnQuestion();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

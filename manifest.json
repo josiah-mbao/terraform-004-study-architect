@@ -1,0 +1,15 @@
+{
+  "name": "Terraform 004 Study Architect",
+  "short_name": "TF-004 Spec",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#7b42bc",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237b42bc'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='monospace'>TF</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
